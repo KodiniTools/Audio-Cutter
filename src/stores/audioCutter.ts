@@ -62,6 +62,8 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
     wavBitDepth: 'pcm16',
     fadeInMs: 0,
     fadeOutMs: 0,
+    fadeInCurve: 'linear',
+    fadeOutCurve: 'linear',
     cutMode: 'keep',
   })
   /**
@@ -195,6 +197,8 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
       exportOptions.value.cutMode,
       exportOptions.value.fadeInMs,
       exportOptions.value.fadeOutMs,
+      exportOptions.value.fadeInCurve,
+      exportOptions.value.fadeOutCurve,
     ),
   )
   const canUndo = computed(() => past.value.length > 0)
@@ -292,6 +296,8 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
       next.wavBitDepth === cur.wavBitDepth &&
       next.fadeInMs === cur.fadeInMs &&
       next.fadeOutMs === cur.fadeOutMs &&
+      next.fadeInCurve === cur.fadeInCurve &&
+      next.fadeOutCurve === cur.fadeOutCurve &&
       next.cutMode === cur.cutMode
     ) {
       return
@@ -321,6 +327,8 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
       exportOptions.value.fadeInMs,
       exportOptions.value.fadeOutMs,
       gain.value,
+      exportOptions.value.fadeInCurve,
+      exportOptions.value.fadeOutCurve,
     )
     if (next.length === 0 || next[0].length === 0) {
       error.value = 'emptyRegion'
@@ -337,6 +345,12 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
     region.value = { startMs: 0, endMs: newDurationMs }
     // Lautstärke steckt jetzt im Puffer -> nicht doppelt anwenden.
     volume.value = VOLUME_DEFAULT_PERCENT
+    // Fades stecken jetzt ebenfalls im Puffer -> zurücksetzen, sonst würden sie in
+    // Vorschau und beim nächsten Schnitt doppelt wirken. Die Kurvenwahl bleibt;
+    // Undo stellt die vorherigen Werte wieder her (Snapshot enthält exportOptions).
+    if (exportOptions.value.fadeInMs !== 0 || exportOptions.value.fadeOutMs !== 0) {
+      exportOptions.value = { ...exportOptions.value, fadeInMs: 0, fadeOutMs: 0 }
+    }
     error.value = null
     clearStaleResult()
     return true

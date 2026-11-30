@@ -10,6 +10,8 @@ export type Status = 'idle' | 'decoding' | 'processing' | 'done' | 'error'
 export type WavBitDepth = 'pcm16' | 'pcm24' | 'float32'
 /** 'keep' = Auswahl behalten (Standard), 'remove' = Auswahl aus dem Track entfernen. */
 export type CutMode = 'keep' | 'remove'
+/** Kurvenform eines Fades (siehe utils/fadeCurves.ts). */
+export type FadeCurve = 'linear' | 'exponential' | 'logarithmic' | 'sCurve' | 'equalPower'
 
 /** Metadaten einer geladenen Audiodatei. */
 export interface AudioMeta {
@@ -43,6 +45,10 @@ export interface ExportOptions {
   wavBitDepth: WavBitDepth
   fadeInMs: number
   fadeOutMs: number
+  /** Kurvenform des Fade-Ins (Standard: linear). */
+  fadeInCurve: FadeCurve
+  /** Kurvenform des Fade-Outs (Standard: linear). */
+  fadeOutCurve: FadeCurve
   /** Auswahl behalten oder aus dem Track entfernen. */
   cutMode: CutMode
 }

@@ -12,7 +12,7 @@ import { channelCountFor, encodeMp3Blocks } from '../utils/mp3Encoder'
 import { encodeFlac, FLAC_MAX_CHANNELS } from '../utils/flacEncoder'
 import { floatToInt16 } from '../utils/sliceBuffer'
 import { FORMAT_META } from '../utils/formats'
-import { gainAt, type FadeSegment } from '../utils/fadeEnvelope'
+import { gainAt, segmentGainAt, type FadeSegment } from '../utils/fadeEnvelope'
 import type { FlacWorkerRequest } from '../types/flacWorker'
 import { encodeMp3InWorker, workerSupported } from './useMp3Worker'
 import { runEncoderWorker } from './useEncoderWorker'
@@ -25,6 +25,10 @@ export interface CutControls {
 }
 
 let sharedCtx: AudioContext | null = null
+
+/** Stützstellen-Abstand (ms) und Obergrenze für nicht-lineare Fade-Kurven. */
+const FADE_STEP_MS = 10
+const FADE_MAX_STEPS = 128
 
 function getContext(): AudioContext {
   if (!sharedCtx) {
@@ -206,6 +210,8 @@ export function useAudioEngine() {
 
     /**
      * Plant die Fade-Hüllkurve ab Position fromMs bis endMs auf fadeNode ein.
+     * Nicht-lineare Kurven werden als Folge kurzer linearer Rampen angenähert
+     * (max. ~10 ms bzw. 128 Stützstellen je Abschnitt).
      * Bezug: anchorMs/anchorCtxTime der laufenden Quelle.
      */
     function scheduleFades(fromMs: number): void {
@@ -216,10 +222,18 @@ export function useAudioEngine() {
       param.setValueAtTime(gainAt(fades, fromMs), now)
       for (const seg of fades) {
         if (seg.endMs <= fromMs || seg.startMs >= endMs) continue
-        if (seg.startMs > fromMs) param.setValueAtTime(seg.fromGain, toCtx(seg.startMs))
-        const segEnd = Math.min(seg.endMs, endMs)
-        param.linearRampToValueAtTime(gainAt([seg], segEnd), toCtx(segEnd))
-        // Nach dem Segment wieder unverändert (1), sofern nicht direkt das nächste folgt.
+        const a = Math.max(seg.startMs, fromMs)
+        const b = Math.min(seg.endMs, endMs)
+        if (seg.startMs > fromMs) param.setValueAtTime(segmentGainAt(seg, a), toCtx(a))
+        const steps =
+          seg.curve === 'linear'
+            ? 1
+            : Math.max(1, Math.min(FADE_MAX_STEPS, Math.ceil((b - a) / FADE_STEP_MS)))
+        for (let k = 1; k <= steps; k++) {
+          const ms = a + ((b - a) * k) / steps
+          param.linearRampToValueAtTime(segmentGainAt(seg, ms), toCtx(ms))
+        }
+        // Nach dem Abschnitt wieder unverändert (1), sofern nicht direkt der nächste folgt.
         if (seg.endMs < endMs) {
           param.setValueAtTime(gainAt(fades, seg.endMs + 1e-6), toCtx(seg.endMs))
         }

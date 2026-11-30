@@ -2,7 +2,8 @@
 // Reine Funktionen zum sample-genauen Schneiden und für Fades.
 // Arbeiten auf Float32Array[] (ein Array pro Kanal) – kein Web-Audio-Objekt nötig.
 
-import type { CutMode } from '../types/audio'
+import type { CutMode, FadeCurve } from '../types/audio'
+import { fadeCurveGain } from './fadeCurves'
 
 /**
  * Schneidet alle Kanäle auf [startSample, endSample).
@@ -45,14 +46,17 @@ export function removeRegion(
 }
 
 /**
- * Lineare Fade-In/Fade-Out in-place auf bereits geschnittene Kanäle anwenden.
+ * Fade-In/Fade-Out in-place auf bereits geschnittene Kanäle anwenden.
  * fadeIn/fadeOut werden so begrenzt, dass sie sich nicht überlappen.
+ * Kurvenform je Fade wählbar (Standard linear = bisheriges Verhalten).
  */
 export function applyFade(
   channels: Float32Array[],
   sampleRate: number,
   fadeInMs: number,
   fadeOutMs: number,
+  fadeInCurve: FadeCurve = 'linear',
+  fadeOutCurve: FadeCurve = 'linear',
 ): void {
   if (channels.length === 0) return
   const length = channels[0].length
@@ -62,13 +66,19 @@ export function applyFade(
   const fadeIn = Math.min(Math.round((Math.max(0, fadeInMs) / 1000) * sampleRate), maxFade)
   const fadeOut = Math.min(Math.round((Math.max(0, fadeOutMs) / 1000) * sampleRate), maxFade)
 
+  // Verstärkung je Position einmal berechnen, dann auf alle Kanäle anwenden.
+  const inGain = new Float64Array(fadeIn)
+  for (let i = 0; i < fadeIn; i++) inGain[i] = fadeCurveGain(fadeInCurve, i / fadeIn)
+  const outGain = new Float64Array(fadeOut)
+  for (let i = 0; i < fadeOut; i++) outGain[i] = fadeCurveGain(fadeOutCurve, i / fadeOut)
+
   for (const ch of channels) {
     for (let i = 0; i < fadeIn; i++) {
-      ch[i] *= i / fadeIn
+      ch[i] *= inGain[i]
     }
     for (let i = 0; i < fadeOut; i++) {
       const idx = length - 1 - i
-      ch[idx] *= i / fadeOut
+      ch[idx] *= outGain[i]
     }
   }
 }
@@ -134,6 +144,8 @@ export function cutChannels(
   fadeInMs: number,
   fadeOutMs: number,
   gain = 1,
+  fadeInCurve: FadeCurve = 'linear',
+  fadeOutCurve: FadeCurve = 'linear',
 ): Float32Array[] {
   const cut =
     cutMode === 'remove'
@@ -141,7 +153,7 @@ export function cutChannels(
       : sliceChannels(channels, startSample, endSample)
   // Erst Lautstärke (auf die frischen Kopien), dann Fades.
   applyGain(cut, gain)
-  applyFade(cut, sampleRate, fadeInMs, fadeOutMs)
+  applyFade(cut, sampleRate, fadeInMs, fadeOutMs, fadeInCurve, fadeOutCurve)
   return cut
 }
 

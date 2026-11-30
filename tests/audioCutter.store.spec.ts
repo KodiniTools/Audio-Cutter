@@ -129,6 +129,45 @@ describe('audioCutter store · kumulatives Schneiden', () => {
     expect(s.canExport).toBe(true)
   })
 
+  it('übernimmt die gewählte Fade-Kurve in den Puffer (Export)', () => {
+    const s = useAudioCutterStore()
+    const sr = 1000
+    const ones: DecodedAudio = { sampleRate: sr, channels: [new Float32Array(10_000).fill(1)] }
+    s.setDecoded({ ...meta, sampleRate: sr, numberOfChannels: 1 }, ones, null)
+    s.setRegion(0, 4000)
+    s.patchExportOptions({ fadeInMs: 1000, fadeOutMs: 1000 })
+    s.patchExportOptions({ fadeInCurve: 'exponential', fadeOutCurve: 'sCurve' })
+    expect(s.fades.map((f) => f.curve)).toEqual(['exponential', 'sCurve'])
+    expect(s.applyCut()).toBe(true)
+    const ch = s.decoded!.channels[0]
+    // exponentiell: bei halber Fade-Länge deutlich leiser als linear (0.5).
+    expect(ch[500]).toBeCloseTo((Math.pow(1000, 0.5) - 1) / 999, 5)
+    // S-Kurve am Ende: Mitte des Fade-Outs = 0.5.
+    expect(ch[3999 - 500]).toBeCloseTo(0.5, 5)
+    // Ausserhalb der Fades unverändert.
+    expect(ch[2000]).toBe(1)
+    // Fades stecken im Puffer -> Eingaben zurückgesetzt (kein doppeltes Fade),
+    // Kurvenwahl bleibt; Undo stellt die Fade-Werte wieder her.
+    expect(s.exportOptions.fadeInMs).toBe(0)
+    expect(s.exportOptions.fadeOutMs).toBe(0)
+    expect(s.exportOptions.fadeInCurve).toBe('exponential')
+    expect(s.fades).toEqual([])
+    s.undo()
+    expect(s.exportOptions.fadeInMs).toBe(1000)
+    expect(s.exportOptions.fadeOutMs).toBe(1000)
+  })
+
+  it('Kurvenwechsel ist ein Undo-Schritt, gleiche Kurve erzeugt keinen', () => {
+    const s = useAudioCutterStore()
+    s.setDecoded(meta, decoded, null)
+    s.patchExportOptions({ fadeInCurve: 'linear' })
+    expect(s.canUndo).toBe(false)
+    s.patchExportOptions({ fadeInCurve: 'logarithmic' })
+    expect(s.canUndo).toBe(true)
+    s.undo()
+    expect(s.exportOptions.fadeInCurve).toBe('linear')
+  })
+
   it('ist je Schnitt ein Undo-Schritt und stellt den Puffer wieder her', () => {
     const s = useAudioCutterStore()
     s.setDecoded(meta, decoded, null)
