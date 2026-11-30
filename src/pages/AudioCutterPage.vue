@@ -20,7 +20,7 @@ import VolumeControl from '../components/VolumeControl.vue'
 
 const { t, te, locale } = useI18n({ useScope: 'global' })
 const store = useAudioCutterStore()
-const { meta, decoded, region, hasAudio, mode, exportOptions, gain } = storeToRefs(store)
+const { meta, decoded, region, hasAudio, mode, exportOptions, gain, fades } = storeToRefs(store)
 const engine = useAudioEngine()
 
 const waveformRef = ref<InstanceType<typeof WaveformEditor> | null>(null)
@@ -73,7 +73,7 @@ function startPlayback(startMs: number, endMs: number, preview = false): void {
         setPlayheadMs(cursorMs.value)
       },
     },
-    { gain: gain.value },
+    { gain: gain.value, fades: fades.value },
   )
   playState.value = 'playing'
 }
@@ -81,6 +81,8 @@ function startPlayback(startMs: number, endMs: number, preview = false): void {
 // Lautstärke-Regler wirkt live auf die laufende/pausierte Wiedergabe
 // (auch nach Undo/Redo und dem Zurücksetzen auf 100 % beim Schnitt).
 watch(gain, (g) => player?.setGain(g))
+// Fade-In/-Out (und Auswahl/Aktion) wirken live auf die Wiedergabe – ohne Schnitt.
+watch(fades, (f) => player?.setFades(f))
 
 function setPlayheadMs(ms: number | null, opts: { follow?: boolean; ensure?: boolean } = {}): void {
   const d = store.durationMs

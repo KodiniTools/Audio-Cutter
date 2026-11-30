@@ -11,7 +11,8 @@ import { themeColorsV2 } from '../design-system/tokens-v2'
 
 const { t } = useI18n({ useScope: 'global' })
 const store = useAudioCutterStore()
-const { decoded, region, durationMs, selectedDurationMs, canUndo, canRedo } = storeToRefs(store)
+const { decoded, region, durationMs, selectedDurationMs, canUndo, canRedo, fades } =
+  storeToRefs(store)
 const { draw } = useWaveform()
 const settings = useSettingsStore()
 
@@ -60,7 +61,17 @@ const colors = computed(() => {
     playhead: c.text,
     background: c.surface0,
     axis: c.border,
+    // Fade-Vorschau: Kurve in Gold, Abdunklung des gedämpften Bereichs.
+    fadeLine: c.accent,
+    fadeShade: settings.theme === 'dark' ? 'rgba(0, 0, 0, 0.45)' : 'rgba(20, 33, 58, 0.14)',
   }
+})
+
+/** Fade-Hüllkurve in Anteilen [0..1] der Gesamtlänge (für das Canvas). */
+const fadeFracs = computed(() => {
+  const d = durationMs.value
+  if (d <= 0) return []
+  return fades.value.map((s) => ({ ...s, startMs: s.startMs / d, endMs: s.endMs / d }))
 })
 
 // Live-Anzeigen: Gesamtdauer, Cursorposition, Restdauer (ms + mm:ss.mmm).
@@ -89,6 +100,7 @@ function render(): void {
     playhead: playhead.value,
     viewStart: win.value.start,
     viewEnd: win.value.end,
+    fades: fadeFracs.value,
     colors: colors.value,
   })
 }
@@ -298,7 +310,10 @@ function onPointerCancel(e: PointerEvent): void {
 }
 
 let ro: ResizeObserver | null = null
-watch([regionStartFrac, regionEndFrac, decoded, playhead, zoom, viewCenterFrac, colors], render)
+watch(
+  [regionStartFrac, regionEndFrac, decoded, playhead, zoom, viewCenterFrac, colors, fadeFracs],
+  render,
+)
 
 // Neue Datei -> Zoom zuruecksetzen.
 watch(decoded, () => {

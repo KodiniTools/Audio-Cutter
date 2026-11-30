@@ -12,6 +12,7 @@ import { channelCountFor, encodeMp3Blocks } from '../utils/mp3Encoder'
 import { encodeFlac, FLAC_MAX_CHANNELS } from '../utils/flacEncoder'
 import { floatToInt16 } from '../utils/sliceBuffer'
 import { FORMAT_META } from '../utils/formats'
+import { gainAt, type FadeSegment } from '../utils/fadeEnvelope'
 import type { FlacWorkerRequest } from '../types/flacWorker'
 import { encodeMp3InWorker, workerSupported } from './useMp3Worker'
 import { runEncoderWorker } from './useEncoderWorker'
@@ -166,16 +167,22 @@ export function useAudioEngine() {
    * Web Audio kennt kein natives Pause -> beim Fortsetzen wird eine neue
    * BufferSource ab der eingefrorenen Position gestartet.
    * Lautstärke: alle Quellen laufen über EINEN GainNode (live per setGain).
+   * Fades: ein zweiter GainNode trägt die Fade-Hüllkurve (Zeitachse des Puffers),
+   * damit Fade-In/-Out schon vor dem Schnitt hörbar sind (live per setFades).
    */
   function createRegionPlayer(
     decoded: DecodedAudio,
     region: CutRegion,
     callbacks: { onTime: (ms: number) => void; onEnded: () => void },
-    options: { gain?: number } = {},
+    options: { gain?: number; fades?: readonly FadeSegment[] } = {},
   ): RegionPlayer {
     const ctx = getContext()
     const gainNode = ctx.createGain()
     gainNode.gain.value = safeGain(options.gain ?? 1)
+    // Kette: BufferSource -> fadeNode (Hüllkurve) -> gainNode (Lautstärke) -> Ausgang.
+    const fadeNode = ctx.createGain()
+    fadeNode.connect(gainNode)
+    let fades: readonly FadeSegment[] = options.fades ?? []
     const { sampleRate, channels } = decoded
     const buffer = ctx.createBuffer(channels.length, channels[0].length, sampleRate)
     // Unsere Kanäle sind ArrayBuffer-gestützt; copyToChannel verlangt seit TS 5.7 diesen Buffertyp.
@@ -195,6 +202,28 @@ export function useAudioEngine() {
 
     function computePos(): number {
       return anchorMs + (ctx.currentTime - anchorCtxTime) * 1000
+    }
+
+    /**
+     * Plant die Fade-Hüllkurve ab Position fromMs bis endMs auf fadeNode ein.
+     * Bezug: anchorMs/anchorCtxTime der laufenden Quelle.
+     */
+    function scheduleFades(fromMs: number): void {
+      const param = fadeNode.gain
+      const now = ctx.currentTime
+      const toCtx = (ms: number): number => Math.max(now, anchorCtxTime + (ms - anchorMs) / 1000)
+      param.cancelScheduledValues(0)
+      param.setValueAtTime(gainAt(fades, fromMs), now)
+      for (const seg of fades) {
+        if (seg.endMs <= fromMs || seg.startMs >= endMs) continue
+        if (seg.startMs > fromMs) param.setValueAtTime(seg.fromGain, toCtx(seg.startMs))
+        const segEnd = Math.min(seg.endMs, endMs)
+        param.linearRampToValueAtTime(gainAt([seg], segEnd), toCtx(segEnd))
+        // Nach dem Segment wieder unverändert (1), sofern nicht direkt das nächste folgt.
+        if (seg.endMs < endMs) {
+          param.setValueAtTime(gainAt(fades, seg.endMs + 1e-6), toCtx(seg.endMs))
+        }
+      }
     }
 
     function tick(): void {
@@ -235,6 +264,7 @@ export function useAudioEngine() {
 
     function releaseGain(): void {
       try {
+        fadeNode.disconnect()
         gainNode.disconnect()
       } catch {
         /* ignore */
@@ -247,13 +277,15 @@ export function useAudioEngine() {
       src = ctx.createBufferSource()
       src.buffer = buffer
       // Doppeltes connect() ist in Web Audio ein No-op (z. B. nach Pause).
+      fadeNode.connect(gainNode)
       gainNode.connect(ctx.destination)
-      src.connect(gainNode)
+      src.connect(fadeNode)
       anchorMs = Math.min(Math.max(ms, startMs), endMs)
       anchorCtxTime = ctx.currentTime
       posMs = anchorMs
       paused = false
       const durSec = Math.max(0, (endMs - anchorMs) / 1000)
+      scheduleFades(anchorMs)
       src.start(0, anchorMs / 1000, durSec)
       raf = requestAnimationFrame(tick)
     }
@@ -288,6 +320,12 @@ export function useAudioEngine() {
         // Kurze Glättung (~15 ms) gegen Knackser beim Ziehen des Reglers.
         gainNode.gain.setTargetAtTime(safeGain(gain), ctx.currentTime, 0.015)
       },
+      setFades(next: readonly FadeSegment[]): void {
+        fades = next
+        // Läuft die Wiedergabe, ab der aktuellen Position neu einplanen; bei Pause
+        // greift die neue Kurve beim Fortsetzen (startFrom).
+        if (src && !paused) scheduleFades(computePos())
+      },
     }
   }
 
@@ -312,4 +350,6 @@ export interface RegionPlayer {
   isPaused(): boolean
   /** Lautstärke live ändern (linearer Faktor, 1 = unverändert). */
   setGain(gain: number): void
+  /** Fade-Hüllkurve live ändern (Zeitachse des Puffers, siehe fadeEnvelope). */
+  setFades(fades: readonly FadeSegment[]): void
 }

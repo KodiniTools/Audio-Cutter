@@ -21,6 +21,7 @@ import type {
   Status,
 } from '../types/audio'
 import { clamp, msToSamples, samplesToMs, validateRegion } from '../utils/audioMath'
+import { fadeSegments } from '../utils/fadeEnvelope'
 import {
   cutChannels,
   peakOf,
@@ -183,6 +184,19 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
   const peak = computed(() => (decoded.value ? peakOf(decoded.value.channels) : 0))
   /** Mit der eingestellten Lautstärke würden Spitzen über 0 dBFS begrenzt. */
   const clipping = computed(() => peak.value * gain.value > 1)
+  /**
+   * Live-Vorschau der Fades auf der Zeitachse des aktuellen Puffers (Waveform +
+   * Wiedergabe). Entspricht dem, was applyCut mit den Fades erzeugen würde.
+   */
+  const fades = computed(() =>
+    fadeSegments(
+      durationMs.value,
+      region.value,
+      exportOptions.value.cutMode,
+      exportOptions.value.fadeInMs,
+      exportOptions.value.fadeOutMs,
+    ),
+  )
   const canUndo = computed(() => past.value.length > 0)
   const canRedo = computed(() => future.value.length > 0)
 
@@ -396,6 +410,7 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
     gain,
     peak,
     clipping,
+    fades,
     // actions
     reset,
     setDecoded,
