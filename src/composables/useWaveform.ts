@@ -3,6 +3,7 @@
 // Peak-Berechnung liegt in ../utils/waveform (testbar).
 
 import { computePeaks, displayGain, peakAmplitude } from '../utils/waveform'
+import { gainAt, type FadeSegment } from '../utils/fadeEnvelope'
 
 export interface WaveformDrawOptions {
   /** Auswahl in Sekundenanteil [0..1] der Gesamtlänge. */
@@ -13,6 +14,11 @@ export interface WaveformDrawOptions {
   /** Sichtbares Fenster [0..1] der Gesamtlänge (Zoom). Default 0..1 = alles. */
   viewStart?: number
   viewEnd?: number
+  /**
+   * Fade-Hüllkurve als Anteil [0..1] der Gesamtlänge (startMs/endMs hier als Frac).
+   * Die Waveform wird darin gedämpft gezeichnet, die Kurve mit Abdunklung darüber.
+   */
+  fades?: readonly FadeSegment[]
   colors: {
     waveform: string
     regionFill: string
@@ -23,6 +29,10 @@ export interface WaveformDrawOptions {
     playhead: string
     background: string
     axis: string
+    /** Linie der Fade-Kurve. */
+    fadeLine?: string
+    /** Abdunklung des gedämpften Bereichs (oberhalb/unterhalb der Kurve). */
+    fadeShade?: string
   }
 }
 
@@ -90,13 +100,17 @@ export function useWaveform() {
       const slice = to > from ? channel.subarray(from, to) : channel
       const peaks = computePeaks(slice, w)
       const gain = gainFor(channel)
+      const fades = opts.fades ?? []
+      const colW = peaks.length > 0 ? span / peaks.length : 0
       ctx.strokeStyle = opts.colors.waveform
       ctx.lineWidth = 1
       ctx.beginPath()
       for (let x = 0; x < peaks.length; x++) {
         const { min, max } = peaks[x]
-        const yMax = Math.max(0, mid - max * gain * mid)
-        const yMin = Math.min(h, mid - min * gain * mid)
+        // Fade-Vorschau: Spalte mit der Hüllkurve an ihrer Mitte dämpfen.
+        const g = fades.length > 0 ? gain * gainAt(fades, viewStart + (x + 0.5) * colW) : gain
+        const yMax = Math.max(0, mid - max * g * mid)
+        const yMin = Math.min(h, mid - min * g * mid)
         ctx.moveTo(x + 0.5, yMax)
         ctx.lineTo(x + 0.5, yMin)
       }
@@ -128,6 +142,42 @@ export function useWaveform() {
       ctx.moveTo(xe - 0.5, 0)
       ctx.lineTo(xe - 0.5, h)
       ctx.stroke()
+    }
+
+    // Fade-Kurven: gedämpften Bereich abdunkeln + Kurve (oben/unten gespiegelt).
+    for (const seg of opts.fades ?? []) {
+      if (seg.endMs < viewStart || seg.startMs > viewEnd) continue
+      const xa = toX(seg.startMs)
+      const xb = toX(seg.endMs)
+      const yaTop = mid - seg.fromGain * mid
+      const ybTop = mid - seg.toGain * mid
+      const yaBot = mid + seg.fromGain * mid
+      const ybBot = mid + seg.toGain * mid
+      if (opts.colors.fadeShade) {
+        ctx.fillStyle = opts.colors.fadeShade
+        ctx.beginPath()
+        ctx.moveTo(xa, 0)
+        ctx.lineTo(xb, 0)
+        ctx.lineTo(xb, ybTop)
+        ctx.lineTo(xa, yaTop)
+        ctx.closePath()
+        ctx.moveTo(xa, h)
+        ctx.lineTo(xb, h)
+        ctx.lineTo(xb, ybBot)
+        ctx.lineTo(xa, yaBot)
+        ctx.closePath()
+        ctx.fill()
+      }
+      if (opts.colors.fadeLine) {
+        ctx.strokeStyle = opts.colors.fadeLine
+        ctx.lineWidth = 1.5
+        ctx.beginPath()
+        ctx.moveTo(xa, yaTop)
+        ctx.lineTo(xb, ybTop)
+        ctx.moveTo(xa, yaBot)
+        ctx.lineTo(xb, ybBot)
+        ctx.stroke()
+      }
     }
 
     // Playhead (nur wenn im Fenster sichtbar).
