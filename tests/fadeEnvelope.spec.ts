@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fadeSegments, gainAt } from '../src/utils/fadeEnvelope'
 import { FADE_CURVES, fadeCurveGain } from '../src/utils/fadeCurves'
-import { applyFade } from '../src/utils/sliceBuffer'
+import { applyFade, cutChannels } from '../src/utils/sliceBuffer'
 
 describe('fadeSegments', () => {
   it('liefert nichts ohne Fades', () => {
@@ -22,21 +22,36 @@ describe('fadeSegments', () => {
     expect(segs[1]).toMatchObject({ startMs: 500, endMs: 1000 })
   })
 
-  it('entfernen: Fades an Datei-Anfang/-Ende', () => {
-    const segs = fadeSegments(10_000, { startMs: 4000, endMs: 6000 }, 'remove', 1000, 1000)
+  it('entfernen: Fade-Out vor und Fade-In nach der Schnittstelle', () => {
+    const segs = fadeSegments(10_000, { startMs: 4000, endMs: 6000 }, 'remove', 1000, 500)
     expect(segs).toEqual([
-      { startMs: 0, endMs: 1000, fromP: 0, toP: 1, kind: 'in', curve: 'linear' },
-      { startMs: 9000, endMs: 10_000, fromP: 0, toP: 1, kind: 'out', curve: 'linear' },
+      { startMs: 3500, endMs: 4000, fromP: 0, toP: 1, kind: 'out', curve: 'linear' },
+      { startMs: 6000, endMs: 7000, fromP: 0, toP: 1, kind: 'in', curve: 'linear' },
     ])
   })
 
-  it('entfernen: Fade über die Schnittstelle wird geteilt', () => {
-    // Ergebnis 8000 ms; Fade-In 2000 ms überquert die Schnittstelle bei 1000 ms.
-    const segs = fadeSegments(10_000, { startMs: 1000, endMs: 3000 }, 'remove', 2000, 0)
+  it('entfernen: Fades auf den Teil vor bzw. nach der Auswahl begrenzt', () => {
+    // Teil davor 1000 ms, Teil danach 7000 ms.
+    const segs = fadeSegments(10_000, { startMs: 1000, endMs: 3000 }, 'remove', 2000, 2000)
     expect(segs).toEqual([
-      { startMs: 0, endMs: 1000, fromP: 0, toP: 0.5, kind: 'in', curve: 'linear' },
-      { startMs: 3000, endMs: 4000, fromP: 0.5, toP: 1, kind: 'in', curve: 'linear' },
+      { startMs: 0, endMs: 1000, fromP: 0, toP: 1, kind: 'out', curve: 'linear' },
+      { startMs: 3000, endMs: 5000, fromP: 0, toP: 1, kind: 'in', curve: 'linear' },
     ])
+  })
+
+  it('entfernen: Auswahl am Datei-Anfang/-Ende hat nur einen Fade', () => {
+    expect(fadeSegments(10_000, { startMs: 0, endMs: 2000 }, 'remove', 500, 500)).toEqual([
+      { startMs: 2000, endMs: 2500, fromP: 0, toP: 1, kind: 'in', curve: 'linear' },
+    ])
+    expect(fadeSegments(10_000, { startMs: 8000, endMs: 10_000 }, 'remove', 500, 500)).toEqual([
+      { startMs: 7500, endMs: 8000, fromP: 0, toP: 1, kind: 'out', curve: 'linear' },
+    ])
+  })
+
+  it('entfernen: Datei-Anfang und -Ende bleiben unverändert', () => {
+    const segs = fadeSegments(10_000, { startMs: 4000, endMs: 6000 }, 'remove', 1000, 1000)
+    expect(gainAt(segs, 0)).toBe(1)
+    expect(gainAt(segs, 10_000)).toBe(1)
   })
 
   it('ungültige Werte ergeben keine Segmente', () => {
@@ -65,6 +80,31 @@ describe('gainAt', () => {
     const out = fadeSegments(10_000, { startMs: 1000, endMs: 5000 }, 'keep', 1000, 1000)
     for (const i of [0, 250, 500, 999, 2000, 3500]) {
       expect(gainAt(out, 1000 + i)).toBeCloseTo(ch[i], 2)
+    }
+  })
+})
+
+describe('entfernen: Vorschau = Schnitt', () => {
+  it('Hüllkurve entspricht cutChannels an der Schnittstelle (jede Kurve)', () => {
+    const sr = 1000 // 1 Sample = 1 ms
+    for (const c of FADE_CURVES) {
+      const src = new Float32Array(10_000).fill(1)
+      // Auswahl [4000, 6000) entfernen: Ergebnis 8000 Samples, Naht bei 4000.
+      const out = cutChannels([src], sr, 4000, 6000, 'remove', 800, 1200, 1, c, c)[0]
+      const segs = fadeSegments(10_000, { startMs: 4000, endMs: 6000 }, 'remove', 800, 1200, c, c)
+      expect(out.length).toBe(8000)
+      // Teil davor: Ergebnis-Sample k <-> Quellposition k; Fade-Out-Sample
+      // seam-1-i hat curve(i/fadeOut), in der Vorschau bei Position seam-i.
+      for (const i of [0, 100, 600, 1199]) {
+        expect(gainAt(segs, 4000 - i)).toBeCloseTo(out[4000 - 1 - i], 2)
+      }
+      // Teil danach: Ergebnis-Sample 4000+i <-> Quellposition 6000+i.
+      for (const i of [0, 100, 400, 799, 2000]) {
+        expect(gainAt(segs, 6000 + i)).toBeCloseTo(out[4000 + i], 2)
+      }
+      // Ränder der Datei bleiben unverändert.
+      expect(out[0]).toBe(1)
+      expect(out[7999]).toBe(1)
     }
   })
 })
