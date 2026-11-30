@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useAudioCutterStore } from '../stores/audioCutter'
 import type { CutMode, ExportFormat, ProcessingMode, WavBitDepth } from '../types/audio'
 import { FORMAT_META, WAV_BIT_DEPTHS, formatsForMode } from '../utils/formats'
+import { FADE_CURVES, isFadeCurve } from '../utils/fadeCurves'
 import { SHARE_TARGETS, type ShareTarget } from '../services/sharedFiles'
 
 const { t } = useI18n({ useScope: 'global' })
@@ -39,6 +40,15 @@ function setFormat(f: ExportFormat): void {
 }
 function setCutMode(m: CutMode): void {
   store.patchExportOptions({ cutMode: m })
+}
+
+// Kurvenform je Fade – wirkt live auf Waveform/Vorschau und beim Schnitt (Export).
+const fadeCurves = FADE_CURVES
+function setFadeInCurve(v: string): void {
+  if (isFadeCurve(v)) store.patchExportOptions({ fadeInCurve: v })
+}
+function setFadeOutCurve(v: string): void {
+  if (isFadeCurve(v)) store.patchExportOptions({ fadeOutCurve: v })
 }
 
 const modes: ProcessingMode[] = ['browser', 'server']
@@ -97,6 +107,19 @@ function setBitDepth(d: WavBitDepth): void {
         />
       </div>
       <div class="field-row">
+        <label for="ac-fade-in-curve">{{ t('export.fadeInCurve') }}</label>
+        <select
+          id="ac-fade-in-curve"
+          class="field-select"
+          :value="exportOptions.fadeInCurve"
+          @change="setFadeInCurve(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="c in fadeCurves" :key="c" :value="c">
+            {{ t(`export.fadeCurves.${c}`) }}
+          </option>
+        </select>
+      </div>
+      <div class="field-row">
         <label for="ac-fade-out">{{ t('export.fadeOut') }}</label>
         <input
           id="ac-fade-out"
@@ -111,6 +134,19 @@ function setBitDepth(d: WavBitDepth): void {
             })
           "
         />
+      </div>
+      <div class="field-row">
+        <label for="ac-fade-out-curve">{{ t('export.fadeOutCurve') }}</label>
+        <select
+          id="ac-fade-out-curve"
+          class="field-select"
+          :value="exportOptions.fadeOutCurve"
+          @change="setFadeOutCurve(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="c in fadeCurves" :key="c" :value="c">
+            {{ t(`export.fadeCurves.${c}`) }}
+          </option>
+        </select>
       </div>
 
       <div class="export-buttons">

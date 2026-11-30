@@ -3,7 +3,7 @@
 // Peak-Berechnung liegt in ../utils/waveform (testbar).
 
 import { computePeaks, displayGain, peakAmplitude } from '../utils/waveform'
-import { gainAt, type FadeSegment } from '../utils/fadeEnvelope'
+import { gainAt, segmentGainAt, type FadeSegment } from '../utils/fadeEnvelope'
 
 export interface WaveformDrawOptions {
   /** Auswahl in Sekundenanteil [0..1] der Gesamtlänge. */
@@ -149,22 +149,27 @@ export function useWaveform() {
       if (seg.endMs < viewStart || seg.startMs > viewEnd) continue
       const xa = toX(seg.startMs)
       const xb = toX(seg.endMs)
-      const yaTop = mid - seg.fromGain * mid
-      const ybTop = mid - seg.toGain * mid
-      const yaBot = mid + seg.fromGain * mid
-      const ybBot = mid + seg.toGain * mid
+      // Stützstellen: ca. alle 2 px im sichtbaren Teil, mind. 2, höchstens 512.
+      const visA = Math.max(0, xa)
+      const visB = Math.min(w, xb)
+      const n =
+        seg.curve === 'linear' ? 1 : Math.max(2, Math.min(512, Math.ceil((visB - visA) / 2)))
+      const pts: Array<[number, number]> = []
+      for (let k = 0; k <= n; k++) {
+        const x = visA + ((visB - visA) * k) / n
+        const frac = viewStart + (x / w) * span
+        pts.push([x, segmentGainAt(seg, frac)])
+      }
       if (opts.colors.fadeShade) {
         ctx.fillStyle = opts.colors.fadeShade
         ctx.beginPath()
-        ctx.moveTo(xa, 0)
-        ctx.lineTo(xb, 0)
-        ctx.lineTo(xb, ybTop)
-        ctx.lineTo(xa, yaTop)
+        ctx.moveTo(visA, 0)
+        for (const [x, g] of pts) ctx.lineTo(x, mid - g * mid)
+        ctx.lineTo(visB, 0)
         ctx.closePath()
-        ctx.moveTo(xa, h)
-        ctx.lineTo(xb, h)
-        ctx.lineTo(xb, ybBot)
-        ctx.lineTo(xa, yaBot)
+        ctx.moveTo(visA, h)
+        for (const [x, g] of pts) ctx.lineTo(x, mid + g * mid)
+        ctx.lineTo(visB, h)
         ctx.closePath()
         ctx.fill()
       }
@@ -172,10 +177,12 @@ export function useWaveform() {
         ctx.strokeStyle = opts.colors.fadeLine
         ctx.lineWidth = 1.5
         ctx.beginPath()
-        ctx.moveTo(xa, yaTop)
-        ctx.lineTo(xb, ybTop)
-        ctx.moveTo(xa, yaBot)
-        ctx.lineTo(xb, ybBot)
+        pts.forEach(([x, g], k) =>
+          k === 0 ? ctx.moveTo(x, mid - g * mid) : ctx.lineTo(x, mid - g * mid),
+        )
+        pts.forEach(([x, g], k) =>
+          k === 0 ? ctx.moveTo(x, mid + g * mid) : ctx.lineTo(x, mid + g * mid),
+        )
         ctx.stroke()
       }
     }
