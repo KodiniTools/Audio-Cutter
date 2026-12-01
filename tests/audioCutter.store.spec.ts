@@ -73,6 +73,21 @@ describe('audioCutter store', () => {
     expect(s.selectedDurationMs).toBe(3000)
   })
 
+  it('Bitrate wird auf eine für das Format gültige Stufe gebracht (MP3 ohne 288)', () => {
+    const s = useAudioCutterStore()
+    s.patchExportOptions({ format: 'aac', mp3Bitrate: 288 })
+    expect(s.exportOptions.mp3Bitrate).toBe(288)
+    s.patchExportOptions({ format: 'mp3' }) // Formatwechsel rundet
+    expect(s.exportOptions.mp3Bitrate).toBe(256)
+    s.patchExportOptions({ mp3Bitrate: 288 })
+    expect(s.exportOptions.mp3Bitrate).toBe(256)
+    s.patchExportOptions({ mp3Bitrate: 112 })
+    expect(s.exportOptions.mp3Bitrate).toBe(112)
+    // Verlustfreie Formate lassen den Wert unangetastet.
+    s.patchExportOptions({ format: 'wav' })
+    expect(s.exportOptions.mp3Bitrate).toBe(112)
+  })
+
   it('patchExportOptions merged', () => {
     const s = useAudioCutterStore()
     s.patchExportOptions({ format: 'mp3', mp3Bitrate: 256 })

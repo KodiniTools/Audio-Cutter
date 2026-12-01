@@ -40,6 +40,52 @@ function getContext(): AudioContext {
   return sharedCtx
 }
 
+/**
+ * Abtastrate, mit der dekodiert werden soll, oder null (= Geräterate wie bisher).
+ * Nur übliche Raten ab 32 kHz: Darunter melden manche Container (HE-AAC mit
+ * SBR) nur die halbe Kernrate – dort wäre die Geräterate die bessere Wahl.
+ */
+export function usableSourceRate(rate: unknown): number | null {
+  if (typeof rate !== 'number' || !Number.isFinite(rate)) return null
+  const r = Math.round(rate)
+  return r >= 32_000 && r <= 192_000 ? r : null
+}
+
+/** Abtastrate der Datei aus dem Container lesen (mediabunny); null bei Fehler. */
+async function detectSourceRate(file: File): Promise<number | null> {
+  try {
+    const mb = await import('mediabunny')
+    const input = new mb.Input({ formats: mb.ALL_FORMATS, source: new mb.BlobSource(file) })
+    try {
+      const track = await input.getPrimaryAudioTrack()
+      return usableSourceRate(track?.sampleRate)
+    } finally {
+      input.dispose()
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Dekodiert mit der Abtastrate der Datei statt der des Ausgabegeräts
+ * (decodeAudioData rechnet sonst auf die Rate des AudioContext um). Schlägt
+ * das fehl oder ist die Rate unbekannt, wird wie bisher der gemeinsame
+ * AudioContext benutzt.
+ */
+async function decodeAtSourceRate(file: File, arrayBuffer: ArrayBuffer): Promise<AudioBuffer> {
+  const rate = await detectSourceRate(file)
+  if (rate !== null && typeof OfflineAudioContext !== 'undefined') {
+    try {
+      // slice(0) -> Kopie, da decodeAudioData den Buffer "detached".
+      return await new OfflineAudioContext(1, 1, rate).decodeAudioData(arrayBuffer.slice(0))
+    } catch {
+      /* Fallback unten */
+    }
+  }
+  return getContext().decodeAudioData(arrayBuffer.slice(0))
+}
+
 export function useAudioEngine() {
   /**
    * Dekodiert eine Datei zu rohen Kanaldaten + Metadaten.
@@ -49,8 +95,7 @@ export function useAudioEngine() {
     const arrayBuffer = await file.arrayBuffer()
     let audioBuffer: AudioBuffer
     try {
-      // slice(0) -> Kopie, da decodeAudioData den Buffer "detached".
-      audioBuffer = await getContext().decodeAudioData(arrayBuffer.slice(0))
+      audioBuffer = await decodeAtSourceRate(file, arrayBuffer)
     } catch {
       throw new Error('decodeFailed')
     }
@@ -115,7 +160,10 @@ export function useAudioEngine() {
         let mp3: Uint8Array<ArrayBuffer>
         if (workerSupported()) {
           const copies = channels.slice(0, 2).map((c) => c.slice())
-          mp3 = await encodeMp3InWorker(copies, sampleRate, options.mp3Bitrate, { signal, onProgress })
+          mp3 = await encodeMp3InWorker(copies, sampleRate, options.mp3Bitrate, {
+            signal,
+            onProgress,
+          })
         } else {
           if (signal?.aborted) throw new DOMException('Abgebrochen.', 'AbortError')
           const encoder = new Mp3Encoder(channelCountFor(channels), sampleRate, options.mp3Bitrate)

@@ -38,6 +38,36 @@ const FORMATS = {
   flac: { codec: 'flac', container: 'flac', mime: 'audio/flac', ext: 'flac', lossy: false },
 }
 
+/**
+ * Fehlerantwort mit stabilem Code. Der Client übersetzt den Code (DE/EN);
+ * `error` bleibt als deutscher Klartext für ältere, noch gecachte Clients.
+ * Interne Details (FFmpeg-Ausgabe, Pfade) gehören nur ins Log.
+ */
+const ERRORS = {
+  no_file: [400, 'Keine Datei empfangen.'],
+  busy: [503, 'Server ausgelastet – bitte kurz erneut versuchen.'],
+  bad_range: [400, 'Ungültiger Bereich (Ende <= Start).'],
+  nothing_left: [400, 'Nach dem Entfernen bliebe nichts übrig.'],
+  unreadable: [400, 'Datei nicht lesbar.'],
+  file_too_large: [413, `Datei zu groß (max. ${MAX_FILE_MB} MB).`],
+  ffmpeg_timeout: [504, 'Zeitüberschreitung bei der Umwandlung.'],
+  ffmpeg_failed: [500, 'Umwandlung fehlgeschlagen.'],
+  server_error: [500, 'Serverfehler.'],
+}
+
+class ApiError extends Error {
+  constructor(code, detail) {
+    super(code)
+    this.code = code
+    this.detail = detail
+  }
+}
+
+function sendError(res, code) {
+  const [status, error] = ERRORS[code] ?? ERRORS.server_error
+  if (!res.headersSent) res.status(status).json({ error, code, maxMb: MAX_FILE_MB })
+}
+
 const app = express()
 app.use(cors({ origin: CORS_ORIGIN }))
 
@@ -53,10 +83,10 @@ let inFlight = 0
 function probeDurationSec(path) {
   return new Promise((resolve, reject) => {
     ffmpeg.ffprobe(path, (err, data) => {
-      if (err) return reject(new Error('Datei nicht lesbar (ffprobe).'))
+      if (err) return reject(new ApiError('unreadable', err.message))
       const d = data?.format?.duration
       if (typeof d !== 'number' || !Number.isFinite(d)) {
-        return reject(new Error('Dauer konnte nicht bestimmt werden.'))
+        return reject(new ApiError('unreadable', 'Dauer konnte nicht bestimmt werden.'))
       }
       resolve(d)
     })
@@ -74,10 +104,10 @@ app.get('/health', (_req, res) => {
 })
 
 app.post('/cut', upload.single('file'), async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'Keine Datei empfangen.' })
+  if (!req.file) return sendError(res, 'no_file')
   if (inFlight >= MAX_CONCURRENT) {
     await safeUnlink(req.file.path)
-    return res.status(503).json({ error: 'Server ausgelastet – bitte kurz erneut versuchen.' })
+    return sendError(res, 'busy')
   }
 
   inFlight++
@@ -108,7 +138,7 @@ app.post('/cut', upload.single('file'), async (req, res) => {
     if (endMs === 0 || endMs > durationMs) endMs = durationMs
     if (endMs <= startMs) {
       await cleanup()
-      return res.status(400).json({ error: 'Ungültiger Bereich (Ende <= Start).' })
+      return sendError(res, 'bad_range')
     }
 
     const mode = req.body.mode === 'remove' ? 'remove' : 'keep'
@@ -125,7 +155,7 @@ app.post('/cut', upload.single('file'), async (req, res) => {
       if (endSec < durationSec - 0.0005) removeSegments.push([endSec, durationSec])
       if (removeSegments.length === 0) {
         await cleanup()
-        return res.status(400).json({ error: 'Nach dem Entfernen bliebe nichts übrig.' })
+        return sendError(res, 'nothing_left')
       }
       removeOutDurSec = removeSegments.reduce((a, [s, e]) => a + (e - s), 0)
     }
@@ -181,13 +211,13 @@ app.post('/cut', upload.single('file'), async (req, res) => {
 
       const timer = setTimeout(() => {
         command.kill('SIGKILL')
-        reject(new Error('FFmpeg-Zeitüberschreitung.'))
+        reject(new ApiError('ffmpeg_timeout'))
       }, FFMPEG_TIMEOUT_MS)
 
       command
         .on('error', (err) => {
           clearTimeout(timer)
-          reject(new Error('FFmpeg-Fehler: ' + err.message))
+          reject(new ApiError('ffmpeg_failed', err.message))
         })
         .on('end', () => {
           clearTimeout(timer)
@@ -217,19 +247,18 @@ app.post('/cut', upload.single('file'), async (req, res) => {
   } catch (err) {
     if (command) command.kill('SIGKILL')
     await cleanup()
-    if (!res.headersSent) {
-      res.status(500).json({ error: err instanceof Error ? err.message : 'Serverfehler.' })
-    }
+    const code = err instanceof ApiError ? err.code : 'server_error'
+    // Details nur ins Log, nie an den Client.
+    console.error(`[audio-cutter-api] ${code}:`, err instanceof ApiError ? err.detail : err)
+    sendError(res, code)
   }
 })
 
 // Multer-/globale Fehler (z. B. Dateigröße) sauber als JSON.
 app.use((err, _req, res, _next) => {
-  const msg =
-    err?.code === 'LIMIT_FILE_SIZE'
-      ? `Datei zu groß (max. ${MAX_FILE_MB} MB).`
-      : err?.message || 'Unerwarteter Fehler.'
-  if (!res.headersSent) res.status(400).json({ error: msg })
+  if (err?.code === 'LIMIT_FILE_SIZE') return sendError(res, 'file_too_large')
+  console.error('[audio-cutter-api] server_error:', err)
+  sendError(res, 'server_error')
 })
 
 app.listen(PORT, '127.0.0.1', () => {

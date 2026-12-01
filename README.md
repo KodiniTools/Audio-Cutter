@@ -16,6 +16,15 @@ Zwei Verarbeitungsmodi:
 - **Server (optional):** Der (bereits geschnittene) Puffer wird als WAV an ein
   Node/Express-Backend hochgeladen, das mit **FFmpeg** transkodiert. Nötig für
   **OGG (Vorbis)** sowie für AAC/Opus in Browsern ohne passenden WebCodecs-Encoder.
+  Laden und Schneiden bleiben auch hier im Browser; für große Dateien bringt der
+  Server-Modus nichts (Upload-Limit 300 MB WAV, wird vor dem Upload geprüft).
+  Fehler meldet der Server als Code (`busy`, `file_too_large`, `ffmpeg_failed` …),
+  die App übersetzt ihn (DE/EN).
+
+Dekodiert wird mit der **Abtastrate der Datei** (aus dem Container gelesen,
+`OfflineAudioContext`), nicht mit der des Ausgabegeräts; ist die Rate unbekannt,
+gilt wie früher die Geräterate. Der globale Footer kommt per SSI aus
+`/partials/footer.html`.
 
 **Kumulatives Schneiden:** Jeder Schnitt wendet die gewählte Aktion
 (behalten/entfernen + Fades) auf den **aktuell bearbeiteten Puffer** an – nicht auf
@@ -27,7 +36,8 @@ aktiv, sobald mindestens ein Schnitt existiert, und encodiert den finalen Puffer
 
 Vue 3 (Composition API, `<script setup>`) · TypeScript strict · Pinia · Vue Router ·
 vue-i18n (DE/EN) · Vite · Tailwind · Vitest.
-Backend: Express + fluent-ffmpeg + multer (PM2, Port 9016).
+Backend: Express + fluent-ffmpeg + multer (PM2, Port 9017 laut `server/ecosystem.config.cjs`;
+ohne `PORT` startet `server/index.js` auf 9016).
 
 ## Architektur
 
@@ -60,8 +70,9 @@ server/index.js            FFmpeg-Backend
 Worker-Unterstützung auf synchrones Encoding zurück. Die reine Block-Logik
 (`utils/mp3Encoder.ts`) ist ohne `lamejs`-Import via injiziertem Encoder testbar.
 
-**i18n:** `vue-i18n` (Composition API, `legacy: false`). Sprache: `localStorage`
-→ `navigator.language` → `de`. Umschalter im Header (persistiert, setzt `<html lang>`).
+**i18n:** `vue-i18n` (Composition API, `legacy: false`). Sprache: `?lang=de|en`
+→ `localStorage` → `de`. Umgeschaltet wird über die globale KodiniTools-Navigation
+(`locale-changed`-Event, persistiert, setzt `<html lang>`).
 Reine Utils bleiben sprachfrei: `validateRegion` liefert Fehler-**Codes**, das UI übersetzt.
 
 ## Entwicklung
@@ -69,7 +80,7 @@ Reine Utils bleiben sprachfrei: `validateRegion` liefert Fehler-**Codes**, das U
 ```bash
 npm install
 npm run dev        # http://localhost:5173/audio-cutter/
-npm run test       # Vitest (50 Tests: Mathe, Slicing, WAV, Peaks, Store, MP3-Blocks, i18n)
+npm run test       # Vitest (Mathe, Slicing, Fades, WAV/FLAC/MP3, Store, Formate, i18n, Server-Client)
 npm run build      # -> dist/  (base = /audio-cutter/)
 ```
 
