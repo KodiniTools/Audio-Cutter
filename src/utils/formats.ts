@@ -68,6 +68,33 @@ export function formatsForMode(
   return ALL_FORMATS.filter((f) => mode === 'server' || isBrowserFormat(f, webCodecsFormats))
 }
 
+/**
+ * Wählbare Bitraten (kbps) je verlustbehaftetem Format. MP3 (MPEG-1 Layer III)
+ * kennt nur feste Stufen – 288 kbps gibt es dort nicht, der Encoder nähme
+ * still 256. Die übrigen Codecs akzeptieren die 32er-Schritte.
+ */
+const MP3_BITRATES: readonly number[] = [96, 112, 128, 160, 192, 224, 256, 320]
+const GENERIC_BITRATES: readonly number[] = [96, 128, 160, 192, 224, 256, 288, 320]
+
+/** Bitraten-Stufen des Formats (aufsteigend). */
+export function bitratesFor(format: ExportFormat): readonly number[] {
+  return format === 'mp3' ? MP3_BITRATES : GENERIC_BITRATES
+}
+
+/**
+ * Nächste gültige Bitrate des Formats (bei Gleichstand die niedrigere).
+ * Ungültige Eingaben ergeben 192 kbps.
+ */
+export function nearestBitrate(format: ExportFormat, kbps: number): number {
+  const steps = bitratesFor(format)
+  if (!Number.isFinite(kbps)) return 192
+  let best = steps[0]
+  for (const s of steps) {
+    if (Math.abs(s - kbps) < Math.abs(best - kbps)) best = s
+  }
+  return best
+}
+
 /** WAV-Bittiefen in Anzeige-Reihenfolge (Labels sprachneutral). */
 export const WAV_BIT_DEPTHS: { value: WavBitDepth; label: string }[] = [
   { value: 'pcm16', label: '16 bit PCM' },

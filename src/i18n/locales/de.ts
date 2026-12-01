@@ -9,14 +9,14 @@ export default {
     badge: '·ms',
     home: 'Startseite',
     subtitle:
-      'Millisekunden-genau schneiden – lokal im Browser oder serverseitig für große Dateien.',
+      'Millisekunden-genau schneiden, lokal im Browser. Für OGG (und AAC/Opus, falls Ihr Browser sie nicht kann) wandelt optional unser Server um.',
     footer: 'Privacy First · Browser-Modus verarbeitet Dateien ohne Upload.',
   },
   landing: {
     category: 'Audiobearbeitung',
     title: 'Audio-Schneider',
     description:
-      'Schneide Audiodateien millisekundengenau. Markiere den gewünschten Bereich in der Wellenform, höre ihn vor und exportiere deinen Schnitt.',
+      'Schneiden Sie Audiodateien millisekundengenau. Markieren Sie den gewünschten Bereich in der Wellenform, hören Sie ihn vor und exportieren Sie Ihren Schnitt.',
     open: 'Audio-Schneider öffnen',
     featuresLink: 'Funktionen ansehen',
     trust: ['Ohne Anmeldung', 'Lokale Verarbeitung im Browser'],
@@ -26,19 +26,19 @@ export default {
     features: [
       [
         'Bereich präzise wählen',
-        'Setze Anfang und Ende in der Wellenform oder gib die Zeiten millisekundengenau ein.',
+        'Setzen Sie Anfang und Ende in der Wellenform oder geben Sie die Zeiten millisekundengenau ein.',
       ],
       [
         'Schnitt vorhören',
-        'Höre die Auswahl ab. Behalte oder entferne den markierten Abschnitt und setze bei Bedarf Fades.',
+        'Hören Sie die Auswahl ab. Behalten oder entfernen Sie den markierten Abschnitt und setzen Sie bei Bedarf Fades.',
       ],
       [
         'Datei exportieren',
-        'Speichere deinen Schnitt im Browser als WAV, MP3 oder FLAC. Weitere Formate hängen vom Verarbeitungsmodus ab.',
+        'Speichern Sie Ihren Schnitt im Browser als WAV, MP3 oder FLAC. Weitere Formate hängen vom Verarbeitungsmodus ab.',
       ],
     ],
     finalTitle: 'Bereit für den ersten Schnitt?',
-    finalText: 'Öffne den Editor und wähle eine Audiodatei aus.',
+    finalText: 'Öffnen Sie den Editor und wählen Sie eine Audiodatei aus.',
   },
   sections: {
     file: 'Datei',
@@ -157,6 +157,8 @@ export default {
     cutHint: 'Wendet den Schnitt auf den bearbeiteten Puffer an – beliebig oft wiederholbar.',
     submit: 'Exportieren',
     noEdits: 'Erst schneiden, dann exportieren.',
+    pendingSettings:
+      'Fades oder Lautstärke sind noch nicht angewendet. Klicken Sie zuerst auf „Schneiden“, sonst fehlen sie im Export.',
     cancel: 'Abbrechen',
     download: '{name} herunterladen',
     delete: 'Löschen',
@@ -171,12 +173,16 @@ export default {
     sendToHintWav: 'Ohne Export wird der Ausschnitt verlustfrei als WAV übergeben (neuer Tab).',
     modes: {
       browser: { label: 'Browser', hint: 'lokal · privat' },
-      server: { label: 'Server', hint: 'große Dateien · FFmpeg' },
+      server: { label: 'Server', hint: 'nur OGG · AAC/Opus-Ersatz' },
     },
   },
   overlay: {
     title: 'Wird exportiert …',
     hint: 'Bitte warten, während der finale Puffer kodiert wird.',
+  },
+  confirm: {
+    discardEdits:
+      'Ihre Schnitte sind noch nicht gespeichert und gehen verloren. Trotzdem eine andere Datei laden?',
   },
   validation: {
     noAudio: 'Keine Audiodaten geladen.',
@@ -196,5 +202,19 @@ export default {
     processFailed: 'Verarbeitung fehlgeschlagen.',
     popupBlocked: 'Neuer Tab wurde blockiert – bitte Pop-ups für diese Seite erlauben.',
     shareFailed: 'Übergabe an das Tool fehlgeschlagen.',
+    networkError:
+      'Netzwerkfehler beim Hochladen. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+    uploadTimeout:
+      'Zeitüberschreitung: Hochladen und Umwandeln haben zu lange gedauert. Kürzen Sie den Ausschnitt oder exportieren Sie im Browser-Modus.',
+    serverBusy: 'Der Server ist gerade ausgelastet. Bitte versuchen Sie es in Kürze erneut.',
+    serverFileTooLarge:
+      'Der Ausschnitt ist für den Server zu groß (höchstens 300 MB als WAV). Kürzen Sie ihn oder exportieren Sie im Browser-Modus.',
+    serverTimeout:
+      'Die Umwandlung auf dem Server hat zu lange gedauert. Kürzen Sie den Ausschnitt oder exportieren Sie im Browser-Modus.',
+    serverUnreadable: 'Der Server konnte die Datei nicht lesen. Bitte versuchen Sie es erneut.',
+    serverFailed:
+      'Die Umwandlung auf dem Server ist fehlgeschlagen. Bitte versuchen Sie es erneut oder exportieren Sie im Browser-Modus.',
+    wavTooLarge:
+      'Der Ausschnitt ist als WAV {size} MB groß, der Server nimmt höchstens {max} MB an. Kürzen Sie ihn oder exportieren Sie im Browser-Modus.',
   },
 }

@@ -30,7 +30,7 @@ import {
   VOLUME_MIN_PERCENT,
   volumeToGain,
 } from '../utils/sliceBuffer'
-import { isBrowserFormat } from '../utils/formats'
+import { FORMAT_META, isBrowserFormat, nearestBitrate } from '../utils/formats'
 
 /**
  * Ein Undo/Redo-Schnappschuss des editierbaren Zustands – inklusive des
@@ -288,6 +288,11 @@ export const useAudioCutterStore = defineStore('audioCutter', () => {
 
   function patchExportOptions(patch: Partial<ExportOptions>): void {
     const next = { ...exportOptions.value, ...patch }
+    // Bitrate auf eine für das Format gültige Stufe bringen (MP3 kennt z. B.
+    // kein 288 kbps) – auch beim Formatwechsel.
+    if (FORMAT_META[next.format].lossy) {
+      next.mp3Bitrate = nearestBitrate(next.format, next.mp3Bitrate)
+    }
     const cur = exportOptions.value
     // Keine echte Änderung -> keinen Historien-Schritt erzeugen.
     if (

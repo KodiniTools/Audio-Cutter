@@ -9,7 +9,7 @@ const en: MessageSchema = {
     badge: '·ms',
     home: 'Home',
     subtitle:
-      'Cut with millisecond precision – locally in the browser or server-side for large files.',
+      'Cut with millisecond precision, locally in the browser. For OGG (and AAC/Opus if your browser cannot create them) our server optionally converts the clip.',
     footer: 'Privacy First · Browser mode processes files without uploading.',
   },
   landing: {
@@ -157,6 +157,8 @@ const en: MessageSchema = {
     cutHint: 'Applies the cut to the edited buffer – repeat as often as you like.',
     submit: 'Export',
     noEdits: 'Cut first, then export.',
+    pendingSettings:
+      'Fades or volume have not been applied yet. Click “Cut” first, otherwise they are missing from the export.',
     cancel: 'Cancel',
     download: 'Download {name}',
     delete: 'Delete',
@@ -171,12 +173,15 @@ const en: MessageSchema = {
     sendToHintWav: 'Without an export, the clip is handed over losslessly as WAV (new tab).',
     modes: {
       browser: { label: 'Browser', hint: 'local · private' },
-      server: { label: 'Server', hint: 'large files · FFmpeg' },
+      server: { label: 'Server', hint: 'OGG only · AAC/Opus fallback' },
     },
   },
   overlay: {
     title: 'Exporting …',
     hint: 'Please wait while the final buffer is encoded.',
+  },
+  confirm: {
+    discardEdits: 'Your cuts have not been saved and will be lost. Load another file anyway?',
   },
   validation: {
     noAudio: 'No audio loaded.',
@@ -196,6 +201,18 @@ const en: MessageSchema = {
     processFailed: 'Processing failed.',
     popupBlocked: 'The new tab was blocked – please allow pop-ups for this site.',
     shareFailed: 'Handing over to the tool failed.',
+    networkError: 'Network error while uploading. Please check your connection and try again.',
+    uploadTimeout:
+      'Timed out: uploading and converting took too long. Shorten the clip or export in browser mode.',
+    serverBusy: 'The server is busy right now. Please try again shortly.',
+    serverFileTooLarge:
+      'The clip is too large for the server (at most 300 MB as WAV). Shorten it or export in browser mode.',
+    serverTimeout:
+      'Converting on the server took too long. Shorten the clip or export in browser mode.',
+    serverUnreadable: 'The server could not read the file. Please try again.',
+    serverFailed: 'Converting on the server failed. Please try again or export in browser mode.',
+    wavTooLarge:
+      'As WAV the clip is {size} MB; the server accepts at most {max} MB. Shorten it or export in browser mode.',
   },
 }
 

@@ -6,9 +6,10 @@ import { RouterLink } from 'vue-router'
 import { useAudioCutterStore } from '../stores/audioCutter'
 import { useAudioEngine, type RegionPlayer } from '../composables/useAudioEngine'
 import { detectWebCodecsFormats } from '../composables/useWebCodecsEncoder'
-import { cutOnServer } from '../services/api'
+import { cutOnServer, SERVER_MAX_UPLOAD_MB, wavUploadBytes } from '../services/api'
 import { shareFiles, shareTargetUrl, type ShareTarget } from '../services/sharedFiles'
 import { formatMs } from '../utils/audioMath'
+import { keyBelongsToTarget } from '../utils/shortcutTarget'
 import { FORMAT_META } from '../utils/formats'
 import FileDropzone from '../components/FileDropzone.vue'
 import WaveformEditor from '../components/WaveformEditor.vue'
@@ -129,7 +130,7 @@ function onSeekReveal(ms: number): void {
   moveCursor(ms, true)
 }
 
-/** Übersetzt bekannte Fehler-Codes; Server-/Fremdtexte werden unverändert gezeigt. */
+/** Übersetzt bekannte Fehler-Codes (errors.*); unbekannte Texte werden unverändert gezeigt. */
 function toMessage(e: unknown, fallbackKey: string): string {
   if (e instanceof DOMException && e.name === 'AbortError') return t('errors.aborted')
   if (e instanceof Error) {
@@ -141,10 +142,28 @@ function toMessage(e: unknown, fallbackKey: string): string {
 }
 
 /**
+ * Ungesicherte Bearbeitung: Es wurde geschnitten und der aktuelle Stand ist
+ * weder gespeichert noch an ein anderes Werkzeug übergeben worden.
+ */
+const unsaved = ref(false)
+watch(decoded, () => {
+  // Jeder neue Puffer (Schnitt, Rückgängig, Wiederherstellen) ist ungesichert;
+  // ohne Schnitte (neue Datei, alles zurückgenommen) gibt es nichts zu verlieren.
+  unsaved.value = store.hasEdits
+})
+
+/** Rückfrage, bevor ungesicherte Schnitte verworfen werden (true = fortfahren). */
+function confirmDiscard(): boolean {
+  if (!unsaved.value) return true
+  return window.confirm(t('confirm.discardEdits'))
+}
+
+/**
  * Aktuelle Datei verwerfen und zur Dropzone zurückkehren, damit eine andere
  * Datei geladen werden kann (Wiedergabe wird gestoppt, Zustand geleert).
  */
 function changeFile(): void {
+  if (!confirmDiscard()) return
   player?.stop()
   player = null
   playState.value = 'stopped'
@@ -154,6 +173,7 @@ function changeFile(): void {
 }
 
 async function onFile(file: File): Promise<void> {
+  if (!confirmDiscard()) return
   // Laufende Wiedergabe des alten Puffers stoppen, bevor er verworfen wird.
   player?.stop()
   player = null
@@ -207,6 +227,22 @@ async function onExport(): Promise<void> {
   abortController = new AbortController()
   try {
     if (mode.value === 'server') {
+      // Größe des hochzuladenden WAV vorab prüfen (Server-Limit), statt erst
+      // nach dem kompletten Upload zu scheitern.
+      const wavBytes = wavUploadBytes(
+        decoded.value.channels[0]?.length ?? 0,
+        decoded.value.channels.length,
+      )
+      if (wavBytes > SERVER_MAX_UPLOAD_MB * 1024 * 1024) {
+        store.setError(
+          t('errors.wavTooLarge', {
+            size: Math.ceil(wavBytes / (1024 * 1024)),
+            max: SERVER_MAX_UPLOAD_MB,
+          }),
+        )
+        store.setStatus('error')
+        return
+      }
       // Server transkodiert den bereits geschnittenen Puffer (als WAV) in das
       // Zielformat – Auswahl/Fades sind schon im Puffer enthalten.
       const stem = meta.value.name.replace(/\.[^.]+$/, '') || 'audio'
@@ -283,11 +319,13 @@ async function onDownload(): Promise<void> {
       const writable = await handle.createWritable()
       await writable.write(r.blob)
       await writable.close()
+      unsaved.value = false
       discardResult() // nach erfolgreichem Speichern aus der App entfernen
     } catch (e) {
       // Abbruch im Dialog -> Ergebnis behalten; anderer Fehler -> Fallback unten.
       if (e instanceof DOMException && e.name === 'AbortError') return
       fallbackDownload(r.blob, r.filename)
+      unsaved.value = false
       discardResult()
     }
     return
@@ -295,6 +333,7 @@ async function onDownload(): Promise<void> {
 
   // Fallback (Firefox/Safari): klassischer Download-Anchor.
   fallbackDownload(r.blob, r.filename)
+  unsaved.value = false
   discardResult()
 }
 
@@ -329,6 +368,7 @@ async function onSendTo(target: ShareTarget): Promise<void> {
       file = { name: wav.filename, blob: wav.blob }
     }
     await shareFiles([file])
+    unsaved.value = false
     win.location.href = shareTargetUrl(target)
   } catch (e) {
     win.close()
@@ -424,16 +464,21 @@ function nudgeCursor(deltaMs: number): void {
 }
 
 /**
- * Umfangreiche Tastenkürzel (Power-User). Textfelder werden nie gekapert
- * (native Text-Bearbeitung/Undo bleibt erhalten); Strg/Cmd-Kürzel wirken
- * überall ausserhalb von Feldern, Einzeltasten nicht auf fokussierten
- * Bedienelementen (Button/Link behalten ihre native Aktivierung).
+ * Umfangreiche Tastenkürzel (Power-User). Textfelder und Auswahllisten werden
+ * nie gekapert (native Bearbeitung/Undo bleibt erhalten). Auf Buttons/Links
+ * bleiben nur Leertaste/Enter nativ, auf Reglern nur Pfeile/Pos1/Ende/Leertaste;
+ * alle übrigen Kürzel wirken auch dort (siehe utils/shortcutTarget).
  */
 function onKeydown(e: KeyboardEvent): void {
   const el = e.target as HTMLElement | null
-  const tag = el?.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return
+  const target = {
+    tag: el?.tagName ?? '',
+    type: (el as HTMLInputElement | null)?.type,
+    contentEditable: !!el?.isContentEditable,
+  }
   const mod = e.ctrlKey || e.metaKey
+  // Strg/Cmd-Kürzel: nur Textfelder/Listen behalten ihr eigenes Undo.
+  if (keyBelongsToTarget(target, mod ? '' : e.key)) return
 
   // --- Strg/Cmd-Kombinationen ---
   if (mod) {
@@ -463,8 +508,6 @@ function onKeydown(e: KeyboardEvent): void {
     showHelp.value = false
     return
   }
-  // Einzeltasten nicht auf fokussierten Buttons/Links (native Aktivierung).
-  if (tag === 'BUTTON' || tag === 'A') return
   if (!hasAudio.value) return
 
   const step = e.shiftKey ? 1000 : e.altKey ? 10 : 100
@@ -580,15 +623,36 @@ function onEditorDrop(e: DragEvent): void {
   if (file) void onFile(file)
 }
 
+/**
+ * Auswahllisten geben nach der Wahl den Fokus ab, damit die Tastenkürzel
+ * (Leertaste, S, E, Pfeile …) sofort wieder wirken.
+ */
+function onSelectChange(e: Event): void {
+  const el = e.target as HTMLElement | null
+  if (el?.tagName === 'SELECT') el.blur()
+}
+
+/** Warnung des Browsers beim Neuladen/Schließen, solange Schnitte ungesichert sind. */
+function onBeforeUnload(e: BeforeUnloadEvent): void {
+  if (!unsaved.value) return
+  e.preventDefault()
+  // Ältere Browser brauchen returnValue; den Text bestimmt der Browser selbst.
+  e.returnValue = ''
+}
+
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('paste', onPaste)
+  window.addEventListener('beforeunload', onBeforeUnload)
+  document.addEventListener('change', onSelectChange)
   // Einmalig prüfen, welche Formate (AAC/Opus) der Browser selbst kodieren kann.
   void detectWebCodecsFormats().then((formats) => store.setWebCodecsFormats(formats))
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('paste', onPaste)
+  window.removeEventListener('beforeunload', onBeforeUnload)
+  document.removeEventListener('change', onSelectChange)
   player?.stop()
   abortController?.abort()
 })

@@ -4,7 +4,13 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useAudioCutterStore } from '../stores/audioCutter'
 import type { CutMode, ExportFormat, ProcessingMode, WavBitDepth } from '../types/audio'
-import { FORMAT_META, WAV_BIT_DEPTHS, formatsForMode } from '../utils/formats'
+import {
+  FORMAT_META,
+  WAV_BIT_DEPTHS,
+  bitratesFor,
+  formatsForMode,
+  nearestBitrate,
+} from '../utils/formats'
 import { FADE_CURVES, isFadeCurve } from '../utils/fadeCurves'
 import { SHARE_TARGETS, type ShareTarget } from '../services/sharedFiles'
 
@@ -20,6 +26,7 @@ const {
   canExport,
   hasEdits,
   webCodecsFormats,
+  volume,
 } = storeToRefs(store)
 
 const emit = defineEmits<{
@@ -62,6 +69,28 @@ const formatLabel = (f: ExportFormat): string => FORMAT_META[f].label
 const showBitrate = computed(() => FORMAT_META[exportOptions.value.format].lossy)
 // Bittiefe nur für WAV im Browser-Modus (der Server liefert WAV stets in 16 bit).
 const showBitDepth = computed(() => exportOptions.value.format === 'wav' && mode.value === 'browser')
+// Der Export kodiert nur den geschnittenen Puffer: Fades und Lautstärke, die
+// danach eingestellt wurden, fehlen in der Datei, bis erneut geschnitten wird.
+const pendingSettings = computed(
+  () =>
+    hasEdits.value &&
+    !busy.value &&
+    (exportOptions.value.fadeInMs > 0 || exportOptions.value.fadeOutMs > 0 || volume.value !== 100),
+)
+// Bitrate: Regler über den Index der für das Format gültigen Stufen.
+const bitrates = computed(() => bitratesFor(exportOptions.value.format))
+const bitrateIndex = computed(() =>
+  Math.max(
+    0,
+    bitrates.value.indexOf(
+      nearestBitrate(exportOptions.value.format, exportOptions.value.mp3Bitrate),
+    ),
+  ),
+)
+function setBitrateIndex(i: number): void {
+  const kbps = bitrates.value[Math.min(bitrates.value.length - 1, Math.max(0, Math.round(i)))]
+  if (kbps !== undefined) store.patchExportOptions({ mp3Bitrate: kbps })
+}
 function setBitDepth(d: WavBitDepth): void {
   store.patchExportOptions({ wavBitDepth: d })
 }
@@ -220,17 +249,19 @@ function setBitDepth(d: WavBitDepth): void {
         <input
           id="ac-bitrate"
           type="range"
-          min="96"
-          max="320"
-          step="32"
-          :value="exportOptions.mp3Bitrate"
-          @input="
-            store.patchExportOptions({
-              mp3Bitrate: Number(($event.target as HTMLInputElement).value),
-            })
-          "
+          min="0"
+          :max="bitrates.length - 1"
+          step="1"
+          :value="bitrateIndex"
+          :aria-valuetext="`${exportOptions.mp3Bitrate} kbps`"
+          @input="setBitrateIndex(Number(($event.target as HTMLInputElement).value))"
         />
       </div>
+
+      <!-- Fades/Lautstärke eingestellt, aber noch nicht per „Schneiden" übernommen -->
+      <p v-if="pendingSettings" class="sidebar-hint text-xs" role="status">
+        {{ t('export.pendingSettings') }}
+      </p>
 
       <!-- Aktion -->
       <div class="export-buttons">
