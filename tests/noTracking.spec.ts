@@ -11,15 +11,16 @@ describe('ohne Tracking', () => {
   })
 
   it('Partials binden keinen Cookie-Banner mehr ein', () => {
-    expect(read('src/partials/index.ts')).not.toMatch(/cookiebanner/i)
     expect(read('index.html')).not.toMatch(/cookie-banner/)
   })
 
-  it('Footer kommt global per SSI, keine eigene Kopie im Bundle', () => {
+  it('Navigation und Footer kommen global per SSI, keine eigenen Kopien im Bundle', () => {
     const html = read('index.html')
+    expect(html).toContain('<!--#include virtual="/partials/nav.html" -->')
     expect(html).toContain('<!--#include virtual="/partials/footer.html" -->')
-    expect(existsSync(new URL('../src/partials/footer.html', import.meta.url))).toBe(false)
-    expect(read('src/partials/index.ts')).not.toMatch(/import .*footer\.html/)
+    // Nav steht direkt vor #app (CSS greift auf `body > .global-nav`)
+    expect(html).toMatch(/<!--#include virtual="\/partials\/nav\.html" -->\s*<div id="app">/)
+    expect(existsSync(new URL('../src/partials', import.meta.url))).toBe(false)
     expect(read('deploy/nginx-audio-cutter.conf')).toMatch(/^\s*ssi on;/m)
   })
 })

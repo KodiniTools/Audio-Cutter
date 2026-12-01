@@ -131,6 +131,10 @@
     </script>
   </head>
   <body>
+    <!-- Globale KodiniTools-Navigation per SSI (wie in den anderen Tools; bei ?lang=en
+         liefert nginx die englische nav.en.html). Steht direkt im body, die Styles in
+         src/assets/kodini-stage2.css greifen auf `body > .global-nav`. -->
+    <!--#include virtual="/partials/nav.html" -->
     <div id="app"></div>
     <!-- Globaler KodiniTools-Footer per SSI (wie in den anderen Tools): Impressum,
          Datenschutz, Hilfe-Chat. Keine eigene Kopie im Bundle. -->
