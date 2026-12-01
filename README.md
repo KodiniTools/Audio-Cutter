@@ -23,8 +23,9 @@ Zwei Verarbeitungsmodi:
 
 Dekodiert wird mit der **Abtastrate der Datei** (aus dem Container gelesen,
 `OfflineAudioContext`), nicht mit der des Ausgabegeräts; ist die Rate unbekannt,
-gilt wie früher die Geräterate. Der globale Footer kommt per SSI aus
-`/partials/footer.html`.
+gilt wie früher die Geräterate. Globale Navigation und Footer kommen per SSI aus
+`/partials/nav.html` und `/partials/footer.html` (Quelle: Kodinitools-Home; bei `?lang=en`
+liefert nginx die englischen `*.en.html`). Im Vite-Dev-Server fehlen sie deshalb.
 
 **Kumulatives Schneiden:** Jeder Schnitt wendet die gewählte Aktion
 (behalten/entfernen + Fades) auf den **aktuell bearbeiteten Puffer** an – nicht auf
