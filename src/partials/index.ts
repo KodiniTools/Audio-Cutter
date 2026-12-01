@@ -1,13 +1,13 @@
 // src/partials/index.ts
-// Bindet die globalen KodiniTools-Partials (Nav, Footer) in die
-// SPA ein. Die Partials sind bewusst als eigenstaendige Vanilla-Bausteine
-// gehalten (eigenes i18n via localStorage 'locale' + 'locale-changed'-Event,
-// eigenes Theme via [data-theme]), damit sie 1:1 mit den zentralen Versionen
-// der Website synchron bleiben. Kein Cookie-Banner/Consent Mode: KodiniTools
-// setzt keine Analyse-, Marketing- oder Tracking-Cookies ein (20.11.2026).
+// Bindet die globale KodiniTools-Nav in die SPA ein. Der Footer kommt wie
+// bei den anderen Tools per SSI aus /partials/footer.html (siehe index.html).
+// Die Nav ist bewusst ein eigenstaendiger Vanilla-Baustein (eigenes i18n via
+// localStorage 'locale' + 'locale-changed'-Event, eigenes Theme via
+// [data-theme]), damit sie 1:1 mit der zentralen Version synchron bleibt.
+// Kein Cookie-Banner/Consent Mode: KodiniTools setzt keine Analyse-,
+// Marketing- oder Tracking-Cookies ein (20.11.2026).
 
 import navHtml from './nav.html?raw'
-import footerHtml from './footer.html?raw'
 
 /**
  * Fuegt ein rohes HTML-Fragment relativ zu einem Referenzknoten ein und
@@ -42,7 +42,7 @@ function injectPartial(html: string, position: 'before' | 'after', ref: Element)
   scripts.forEach((script) => document.body.appendChild(script))
 }
 
-/** Nav oberhalb, Footer unterhalb der Vue-App einhaengen. */
+/** Nav oberhalb der Vue-App einhaengen. */
 export function mountGlobalPartials(): void {
   const app = document.getElementById('app')
   if (!app) return
@@ -50,5 +50,4 @@ export function mountGlobalPartials(): void {
   if (document.querySelector('.global-nav')) return
 
   injectPartial(navHtml, 'before', app)
-  injectPartial(footerHtml, 'after', app)
 }

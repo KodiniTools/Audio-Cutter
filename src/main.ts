@@ -13,9 +13,11 @@ import './assets/kodini-stage3.css'
 import './assets/kodini-stage4.css'
 
 // Erkannte Sprache <html lang> setzen UND in beide localStorage-Keys
-// schreiben (still), damit die gleich eingehaengte globale Nav dieselbe
-// Sprache anzeigt wie die App.
-setLocale(currentLocale(), { silent: true })
+// schreiben, damit die gleich eingehaengte globale Nav dieselbe Sprache
+// anzeigt wie die App. Das 'locale-changed'-Event zieht den per SSI schon
+// geladenen Footer nach (z. B. beim ersten Aufruf mit ?lang=en); der eigene
+// Listener in ./i18n ignoriert es, weil die Sprache bereits gilt.
+setLocale(currentLocale())
 
 const pinia = createPinia()
 createApp(App).use(pinia).use(router).use(i18n).mount('#app')
@@ -25,8 +27,8 @@ createApp(App).use(pinia).use(router).use(i18n).mount('#app')
 // übernimmt und Theme-Wechsel der Nav im Store ankommen.
 useSettingsStore(pinia)
 
-// Globale KodiniTools-Partials (Nav oben, Footer + Cookie-Banner unten)
-// ausserhalb von #app einhaengen. Ihre Sprache steuern sie selbst, das Theme
+// Globale KodiniTools-Nav oberhalb von #app einhaengen (der Footer kommt per
+// SSI aus index.html). Ihre Sprache steuern sie selbst, das Theme
 // gleicht der Settings-Store ab; der Locale-Bridge in ./i18n haelt beide
 // Sprachumschalter synchron.
 mountGlobalPartials()

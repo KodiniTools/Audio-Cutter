@@ -83,6 +83,44 @@ export function applyFade(
   }
 }
 
+/**
+ * Fades an der Schnittstelle eines "Auswahl entfernen"-Ergebnisses (in-place):
+ * Fade-Out auf die letzten Samples VOR der Schnittstelle (seamSample), Fade-In
+ * auf die ersten Samples DANACH – eine kurze Absenkung gegen Knacken an der
+ * Naht. Jede Seite wird auf ihre eigene Länge begrenzt; fehlt eine Seite
+ * (Auswahl am Datei-Anfang/-Ende), entfällt der zugehörige Fade.
+ */
+export function applySeamFade(
+  channels: Float32Array[],
+  sampleRate: number,
+  seamSample: number,
+  fadeInMs: number,
+  fadeOutMs: number,
+  fadeInCurve: FadeCurve = 'linear',
+  fadeOutCurve: FadeCurve = 'linear',
+): void {
+  if (channels.length === 0) return
+  const length = channels[0].length
+  if (length === 0) return
+  const seam = Math.max(0, Math.min(Math.round(seamSample), length))
+  const toSamples = (ms: number) =>
+    Number.isFinite(ms) ? Math.round((Math.max(0, ms) / 1000) * sampleRate) : 0
+  const fadeOut = Math.min(toSamples(fadeOutMs), seam)
+  const fadeIn = Math.min(toSamples(fadeInMs), length - seam)
+
+  // Fade-Out endet an der Schnittstelle: Sample seam-1-i hat curve(i/fadeOut)
+  // (gleiche Zuordnung wie applyFade am Pufferende).
+  const outGain = new Float64Array(fadeOut)
+  for (let i = 0; i < fadeOut; i++) outGain[i] = fadeCurveGain(fadeOutCurve, i / fadeOut)
+  const inGain = new Float64Array(fadeIn)
+  for (let i = 0; i < fadeIn; i++) inGain[i] = fadeCurveGain(fadeInCurve, i / fadeIn)
+
+  for (const ch of channels) {
+    for (let i = 0; i < fadeOut; i++) ch[seam - 1 - i] *= outGain[i]
+    for (let i = 0; i < fadeIn; i++) ch[seam + i] *= inGain[i]
+  }
+}
+
 /** Grenzen des Lautstärkereglers in Prozent (100 % = unverändert). */
 export const VOLUME_MIN_PERCENT = 0
 export const VOLUME_MAX_PERCENT = 200
@@ -130,7 +168,9 @@ export function applyGain(channels: Float32Array[], gain: number): void {
 
 /**
  * Ein vollständiger Schnitt auf Kanaldaten: wählt den Bereich (behalten oder
- * entfernen), wendet die Lautstärke an und legt anschliessend die Fades an. Erzeugt stets FRISCHE Arrays
+ * entfernen), wendet die Lautstärke an und legt anschliessend die Fades an
+ * ("behalten": Anfang/Ende des Ausschnitts, "entfernen": vor/nach der
+ * Schnittstelle, siehe applySeamFade). Erzeugt stets FRISCHE Arrays
  * (slice/removeRegion kopieren), sodass die Eingabe unverändert bleibt – die
  * Grundlage des kumulativen Schneidens (jeder Schnitt = neuer Puffer, alte
  * Puffer bleiben für Undo/Redo erhalten).
@@ -147,10 +187,16 @@ export function cutChannels(
   fadeInCurve: FadeCurve = 'linear',
   fadeOutCurve: FadeCurve = 'linear',
 ): Float32Array[] {
-  const cut =
-    cutMode === 'remove'
-      ? removeRegion(channels, startSample, endSample)
-      : sliceChannels(channels, startSample, endSample)
+  if (cutMode === 'remove') {
+    const cut = removeRegion(channels, startSample, endSample)
+    applyGain(cut, gain)
+    // Fades an der Schnittstelle (= Länge des Teils vor der Auswahl).
+    const total = channels.length > 0 ? channels[0].length : 0
+    const seam = Math.max(0, Math.min(Math.round(startSample), total))
+    applySeamFade(cut, sampleRate, seam, fadeInMs, fadeOutMs, fadeInCurve, fadeOutCurve)
+    return cut
+  }
+  const cut = sliceChannels(channels, startSample, endSample)
   // Erst Lautstärke (auf die frischen Kopien), dann Fades.
   applyGain(cut, gain)
   applyFade(cut, sampleRate, fadeInMs, fadeOutMs, fadeInCurve, fadeOutCurve)
