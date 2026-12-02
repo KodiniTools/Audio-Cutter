@@ -45,8 +45,19 @@ let player: RegionPlayer | null = null
 /** Endgrenze der aktuellen Wiedergabe (ms) – fuer Live-Seek beibehalten. */
 let playEndMs = 0
 
-/** Auswahl-Uebernahme moeglich, sobald ein Cursor steht und nicht gespielt wird. */
-const canApplyCursor = computed(() => cursorMs.value !== null && playState.value !== 'playing')
+/** Live-Abspielposition (ms) waehrend der Wiedergabe – fuer Anzeige + Uebernahme. */
+const livePosMs = ref<number | null>(null)
+
+/** Auswahl-Uebernahme moeglich, sobald ein Cursor steht – auch waehrend der Wiedergabe. */
+const canApplyCursor = computed(() => cursorMs.value !== null)
+
+/**
+ * Position fuer „Als Anfang/Ende“: waehrend der Wiedergabe die Live-Position,
+ * sonst der Cursor (gestoppt/pausiert – Verhalten wie bisher).
+ */
+const applyPosMs = computed<number | null>(() =>
+  playState.value === 'playing' && livePosMs.value !== null ? livePosMs.value : cursorMs.value,
+)
 
 /**
  * Startet die Wiedergabe von startMs bis endMs (frischer Player).
@@ -61,12 +72,16 @@ function startPlayback(startMs: number, endMs: number, preview = false): void {
   playEndMs = e
   previewing.value = preview
   cursorMs.value = s
+  livePosMs.value = s
   setPlayheadMs(s)
   player = engine.createRegionPlayer(
     decoded.value,
     { startMs: s, endMs: e },
     {
-      onTime: (ms) => setPlayheadMs(ms, { follow: true }),
+      onTime: (ms) => {
+        livePosMs.value = ms
+        setPlayheadMs(ms, { follow: true })
+      },
       onEnded: () => {
         playState.value = 'stopped'
         previewing.value = false
@@ -433,8 +448,17 @@ function onStopPlayback(): void {
   setPlayheadMs(0)
 }
 
-/** Aktuelle Cursor-Position als Anfang bzw. Ende der Auswahl übernehmen. */
+/**
+ * Aktuelle Position als Anfang bzw. Ende der Auswahl übernehmen.
+ * Waehrend der Wiedergabe: Live-Position; die Wiedergabe laeuft unveraendert weiter
+ * (Cursor/Marker werden nicht verschoben). Sonst wie bisher: Cursor-Position, und
+ * der Marker springt deckungsgleich auf die neue Grenze.
+ */
 function applyCursorAsStart(): void {
+  if (playState.value === 'playing' && livePosMs.value !== null) {
+    store.setStart(player?.currentMs() ?? livePosMs.value)
+    return
+  }
   if (cursorMs.value === null) return
   store.setStart(cursorMs.value)
   // Marker exakt auf den neuen Auswahlanfang setzen (deckungsgleich).
@@ -442,6 +466,10 @@ function applyCursorAsStart(): void {
   setPlayheadMs(cursorMs.value)
 }
 function applyCursorAsEnd(): void {
+  if (playState.value === 'playing' && livePosMs.value !== null) {
+    store.setEnd(player?.currentMs() ?? livePosMs.value)
+    return
+  }
   if (cursorMs.value === null) return
   store.setEnd(cursorMs.value)
   cursorMs.value = region.value.endMs
@@ -875,7 +903,7 @@ onBeforeUnmount(() => {
                 <span class="text-ink-2">
                   {{ t('player.cursorAt') }}
                   <span class="font-mono font-semibold text-ink">{{
-                    formatMs(cursorMs ?? 0)
+                    formatMs(applyPosMs ?? 0)
                   }}</span>
                 </span>
                 <button class="btn-history" @click="applyCursorAsStart">
