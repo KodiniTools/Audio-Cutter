@@ -63,6 +63,7 @@ export function localizeHtml(
   locale: Locale,
   meta: LocaleMeta,
   baseUrl: string,
+  h1?: string,
 ): string {
   const { canonical } = localeUrls(baseUrl, locale)
   const og = ogLocales(locale)
@@ -110,5 +111,16 @@ export function localizeHtml(
   for (const [key, name, value] of optional) {
     out = setTagAttr(out, metaTag(key, name), 'content', value, false, `meta ${name}`)
   }
-  return out + body
+  return out + setAppH1(body, h1)
+}
+
+const APP_H1 = /<div id="app"><h1>[^<]*<\/h1><\/div>/g
+
+/** Schreibt die H1 in den App-Container; ohne `h1` bleibt der Body unverändert. */
+function setAppH1(body: string, h1: string | undefined): string {
+  if (h1 === undefined) return body
+  if ((body.match(APP_H1) ?? []).length !== 1) {
+    throw new Error('localizeHtml: <div id="app"><h1> kommt nicht genau 1× vor')
+  }
+  return body.replace(APP_H1, () => `<div id="app"><h1>${escapeHtml(h1)}</h1></div>`)
 }
