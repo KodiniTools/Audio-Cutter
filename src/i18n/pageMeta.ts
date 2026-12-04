@@ -23,3 +23,12 @@ export const PAGE_META = {
       'Free online audio cutter: trim MP3 and more with millisecond accuracy, locally in your browser, no upload (optional server mode). Fade in/out, WAV, MP3, FLAC.',
   },
 } as const satisfies Record<Locale, LocaleMeta>
+
+/**
+ * Sichtbare H1 der Startseite (`app.title` der Locales); steht schon im statischen
+ * HTML (index.html, bzw. index.en.html per Build), Vue ersetzt sie beim Start.
+ */
+export const PAGE_H1: Record<Locale, string> = {
+  de: 'Audio-Schneider',
+  en: 'Audio Cutter',
+}
