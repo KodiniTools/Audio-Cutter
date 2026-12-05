@@ -20,6 +20,13 @@ import ShortcutsHelp from '../components/ShortcutsHelp.vue'
 import VolumeControl from '../components/VolumeControl.vue'
 
 const { t, te, locale } = useI18n({ useScope: 'global' })
+
+/** Titel zweifarbig wie auf der Landingpage: „Audio-“ gold, „Schneider“ blau. */
+const titleParts = computed(() => {
+  const title = t('app.title')
+  const match = /^(\S+?[-\s])(\S.*)$/.exec(title)
+  return match ? { lead: match[1], rest: match[2] } : { lead: '', rest: title }
+})
 const store = useAudioCutterStore()
 const { meta, decoded, region, hasAudio, mode, exportOptions, gain, fades } = storeToRefs(store)
 const engine = useAudioEngine()
@@ -687,19 +694,24 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="app-page">
-    <div class="app-container">
-      <!-- Linke Sidebar (Workspace-Shell): Datei, Schnitt, Export -->
-      <aside class="sidebar">
-        <RouterLink class="cutter-home-link" :to="{ name: 'landing', query: { lang: locale } }">
-          <span aria-hidden="true">←</span> {{ t('app.home') }}
-        </RouterLink>
-        <div class="panel-header">
-          <h1 class="panel-title">
-            {{ t('app.title') }} <span class="panel-badge">{{ t('app.badge') }}</span>
-          </h1>
+  <!-- Editor im Konsolen-Look des MP3-Konverters (/mp3konverter/app/):
+       Titelzeile, links die dunkle Konsole (Display, Player, Zeiten),
+       rechts das Einstellungs-Panel (Schnitt, Export). DOM-Reihenfolge =
+       Lese- und Tab-Reihenfolge; mobil stehen die Panels untereinander. -->
+  <div class="app-page eq-look">
+    <div class="eq-page">
+      <div class="eq-intro">
+        <h1>
+          <span class="eq-title-lead">{{ titleParts.lead }}</span
+          ><span class="eq-title-accent">{{ titleParts.rest }}</span>
+          <span class="panel-badge">{{ t('app.badge') }}</span>
+        </h1>
+        <div class="eq-intro-actions">
+          <RouterLink class="cutter-home-link" :to="{ name: 'landing', query: { lang: locale } }">
+            <span aria-hidden="true">←</span> {{ t('app.home') }}
+          </RouterLink>
           <button
-            class="btn-history w-7 !p-0"
+            class="btn-history eq-help-btn"
             :title="`${t('shortcuts.open')} (?)`"
             :aria-label="t('shortcuts.open')"
             @click="showHelp = true"
@@ -707,85 +719,55 @@ onBeforeUnmount(() => {
             ?
           </button>
         </div>
+      </div>
 
-        <section class="panel-section panel-section--first">
-          <div class="panel-section-head">
-            <h2 class="panel-section-title">{{ t('sections.file') }}</h2>
-          </div>
-          <div class="panel-section-body">
-            <p class="sidebar-hint">{{ t('app.subtitle') }}</p>
-            <FileDropzone compact @file="onFile" />
-          </div>
-        </section>
-
-        <ExportPanel
-          :sending-to="sendingTo"
-          @cut="onCut"
-          @export="onExport"
-          @cancel="onCancel"
-          @download="onDownload"
-          @delete="onDelete"
-          @send-to="onSendTo"
-        />
-
-        <div class="sidebar-footer">
-          <p class="border-t border-line pt-[18px] text-xs text-ink-3">
-            {{ t('app.footer') }}
-          </p>
-        </div>
-      </aside>
-
-      <!-- Arbeitsbereich: Datei-Info, Waveform, Player, Zeitfelder -->
-      <!-- Mit geladener Datei oben ausrichten (Editor ist höher als der Viewport-
-           Mittelpunkt sinnvoll zulässt); leer zentriert. -->
-      <main class="workspace-main" :class="{ '!items-start': hasAudio }">
-        <div class="workspace-main-inner">
-          <FileDropzone v-if="!hasAudio" @file="onFile" />
-
+      <div class="eq-workbench">
+        <!-- Konsole: Display (Datei/Wellenform), Player, Zeitfelder -->
+        <main
+          class="eq-console"
+          @dragover="hasAudio && onEditorDragOver($event)"
+          @dragleave="hasAudio && onEditorDragLeave($event)"
+          @drop="hasAudio && onEditorDrop($event)"
+        >
+          <!-- Overlay: neue Datei über dem Editor ablegen ersetzt die aktuelle. -->
           <div
-            v-else
-            class="relative flex flex-col gap-5"
-            @dragover="onEditorDragOver"
-            @dragleave="onEditorDragLeave"
-            @drop="onEditorDrop"
+            v-if="hasAudio && draggingFile"
+            class="eq-drop-overlay pointer-events-none absolute inset-0 z-40 overflow-hidden"
           >
-            <!-- Overlay: neue Datei über dem Editor ablegen ersetzt die aktuelle. -->
-            <div
-              v-if="draggingFile"
-              class="pointer-events-none absolute inset-0 z-40 overflow-hidden rounded-md border border-dashed border-accent bg-surface-1"
-            >
-              <!-- Auswahl-Stil: accent-soft über der deckenden Panel-Fläche -->
-              <div
-                class="flex h-full w-full flex-col items-center justify-center gap-2 bg-accent-soft text-ink"
+            <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-ink">
+              <svg
+                class="h-10 w-10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                aria-hidden="true"
               >
-                <svg
-                  class="h-10 w-10"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 16V4m0 0L8 8m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
-                  />
-                </svg>
-                <span class="text-sm font-medium">{{ t('dropzone.replaceHint') }}</span>
-              </div>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 16V4m0 0L8 8m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                />
+              </svg>
+              <span class="text-sm font-medium">{{ t('dropzone.replaceHint') }}</span>
             </div>
+          </div>
 
-            <div
-              class="cutter-track workspace-card flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
-            >
-              <span class="truncate font-semibold text-ink">{{ meta?.name }}</span>
-              <span class="font-mono text-xs text-ink-3">
+          <!-- Display wie das Spektrum-Display des Konverters -->
+          <section class="eq-screen" :aria-label="t('sections.screen')">
+            <div v-if="!hasAudio" class="eq-screen-head">
+              <span>{{ t('sections.input') }}</span>
+              <span class="eq-screen-label">{{ t('sections.file') }}</span>
+              <span class="eq-screen-gold">{{ t('sections.local') }}</span>
+            </div>
+            <div v-else class="cutter-track eq-screen-head eq-screen-head--file">
+              <span class="eq-track-name truncate">{{ meta?.name }}</span>
+              <span class="eq-track-meta font-mono">
                 {{ meta?.sampleRate }} Hz · {{ meta?.numberOfChannels }} {{ t('meta.channels') }} ·
                 {{ formatMs(meta?.durationMs ?? 0) }}
               </span>
               <button
-                class="btn-history btn-danger"
+                class="btn-history btn-danger eq-track-change"
                 :title="t('meta.changeFile')"
                 @click="changeFile"
               >
@@ -806,8 +788,13 @@ onBeforeUnmount(() => {
               </button>
             </div>
 
-            <WaveformEditor ref="waveformRef" @seek="onSeek" />
+            <FileDropzone v-if="!hasAudio" @file="onFile" />
+            <WaveformEditor v-else ref="waveformRef" @seek="onSeek" />
+          </section>
 
+          <p v-if="!hasAudio" class="eq-console-hint">{{ t('app.subtitle') }}</p>
+
+          <template v-else>
             <div class="cutter-player flex flex-col items-center gap-3">
               <div class="flex flex-wrap items-center justify-center gap-3">
                 <!-- Lautstärke: live beim Abspielen, beim Schneiden übernommen -->
@@ -916,9 +903,25 @@ onBeforeUnmount(() => {
             </div>
 
             <TimeControls @seek="onSeekReveal" />
+          </template>
+        </main>
+
+        <!-- Einstellungs-Panel: Schnitt und Export -->
+        <aside class="eq-side" :aria-label="t('sections.settings')">
+          <div class="eq-panel">
+            <ExportPanel
+              :sending-to="sendingTo"
+              @cut="onCut"
+              @export="onExport"
+              @cancel="onCancel"
+              @download="onDownload"
+              @delete="onDelete"
+              @send-to="onSendTo"
+            />
           </div>
-        </div>
-      </main>
+          <p class="eq-side-footer">{{ t('app.footer') }}</p>
+        </aside>
+      </div>
     </div>
 
     <!-- Schneideprozess-Overlay mit Balken und Prozenten -->

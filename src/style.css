@@ -9,6 +9,9 @@
    ========================================================================== */
 
 @import './design-system/tokens-v2.css';
+/* Editor im Konsolen-Look des MP3-Konverters (Verläufe nur dort, auf
+   #app .app-page.eq-look begrenzt; Begründung im Dateikopf). */
+@import './assets/cutter-console.css';
 
 @tailwind base;
 @tailwind components;
