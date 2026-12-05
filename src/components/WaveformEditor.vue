@@ -6,7 +6,6 @@ import { useAudioCutterStore } from '../stores/audioCutter'
 import { useWaveform } from '../composables/useWaveform'
 import { absToView, centerForStart, clampZoom, viewToAbs, viewWindow } from '../utils/zoom'
 import { formatMs } from '../utils/audioMath'
-import { useSettingsStore } from '../stores/settings'
 import { themeColorsV2 } from '../design-system/tokens-v2'
 
 const { t } = useI18n({ useScope: 'global' })
@@ -14,7 +13,6 @@ const store = useAudioCutterStore()
 const { decoded, region, durationMs, selectedDurationMs, canUndo, canRedo, fades } =
   storeToRefs(store)
 const { draw } = useWaveform()
-const settings = useSettingsStore()
 
 /** Der Nutzer hat per Klick einen Abspielpunkt (ms) gewaehlt. */
 const emit = defineEmits<{ (e: 'seek', ms: number): void }>()
@@ -49,21 +47,24 @@ const moved = ref(false)
 const downX = ref(0)
 const DRAG_THRESHOLD_PX = 3
 
-// Die Canvas-Palette folgt dem Settings-Store. Blau kennzeichnet das
-// Signal, Gold begrenzt die Auswahl und der helle/dunkle Cursor bleibt separat.
+// Konsolen-Look (wie der MP3-Konverter): Das Display ist in beiden Themes
+// dunkel, deshalb zeichnet das Canvas immer mit der dunklen Palette auf
+// transparentem Grund; Fläche und Raster kommen aus assets/cutter-console.css.
+// Blau kennzeichnet das Signal, Gold begrenzt die Auswahl.
+const CANVAS_THEME = 'dark' as const
 const colors = computed(() => {
-  const c = themeColorsV2(settings.theme)
+  const c = themeColorsV2(CANVAS_THEME)
   return {
     waveform: c.info,
     regionFill: c.accentSoft,
     regionStartBorder: c.warning,
     regionEndBorder: c.warning,
     playhead: c.text,
-    background: c.surface0,
+    background: 'transparent',
     axis: c.border,
     // Fade-Vorschau: Kurve in Gold, Abdunklung des gedämpften Bereichs.
     fadeLine: c.accent,
-    fadeShade: settings.theme === 'dark' ? 'rgba(0, 0, 0, 0.45)' : 'rgba(20, 33, 58, 0.14)',
+    fadeShade: 'rgba(0, 0, 0, 0.45)',
   }
 })
 

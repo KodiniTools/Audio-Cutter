@@ -42,6 +42,10 @@ const en: MessageSchema = {
   },
   sections: {
     file: 'File',
+    input: 'Input',
+    screen: 'Waveform',
+    local: 'local in your browser',
+    settings: 'Settings',
   },
   lang: {
     label: 'Language',

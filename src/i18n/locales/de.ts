@@ -42,6 +42,10 @@ export default {
   },
   sections: {
     file: 'Datei',
+    input: 'Eingang',
+    screen: 'Wellenform',
+    local: 'lokal im Browser',
+    settings: 'Einstellungen',
   },
   lang: {
     label: 'Sprache',
