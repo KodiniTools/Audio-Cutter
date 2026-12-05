@@ -135,14 +135,13 @@
          liefert nginx die englische nav.en.html). Steht direkt im body, die Styles in
          src/assets/kodini-stage2.css greifen auf `body > .global-nav`. -->
     <!--#include virtual="/partials/nav.html" -->
-    <div id="app"></div>
+    <div id="app"><h1>Audio-Schneider</h1></div>
     <!-- Globaler KodiniTools-Footer per SSI (wie in den anderen Tools): Impressum,
          Datenschutz, Hilfe-Chat. Keine eigene Kopie im Bundle. -->
     <!--#include virtual="/partials/footer.html" -->
     <!-- Statischer Inhalt für Crawler/Nutzer ohne JavaScript (SEO-Fallback). -->
     <noscript>
       <main style="max-width: 42rem; margin: 0 auto; padding: 2rem; font-family: system-ui, sans-serif; line-height: 1.6;">
-        <h1>MP3 schneiden online – Audio-Schneider</h1>
         <p>
           Schneiden Sie Audiodateien millisekundengenau – kostenlos und direkt im Browser (lokal
           &amp; privat, ohne Upload). Unterstützte Export-Formate: WAV, MP3, OGG, AAC, WebM und

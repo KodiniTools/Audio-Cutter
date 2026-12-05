@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { escapeHtml, localizeHtml } from '../src/utils/localizeHtml'
-import { PAGE_META, SITE_URL } from '../src/i18n/pageMeta'
+import { PAGE_H1, PAGE_META, SITE_URL } from '../src/i18n/pageMeta'
+import deMessages from '../src/i18n/locales/de'
+import enMessages from '../src/i18n/locales/en'
 
 const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf-8')
 const parse = (html: string): Document => new DOMParser().parseFromString(html, 'text/html')
@@ -13,7 +15,7 @@ const attr = (doc: Document, selector: string, name: string): string | null | un
 const EN_URL = `${SITE_URL}?lang=en`
 
 describe('localizeHtml mit der echten index.html', () => {
-  const en = parse(localizeHtml(indexHtml, 'en', PAGE_META.en, SITE_URL))
+  const en = parse(localizeHtml(indexHtml, 'en', PAGE_META.en, SITE_URL, PAGE_H1.en))
   const de = parse(indexHtml)
 
   it('setzt lang, Titel, Description und Canonical auf Englisch', () => {
@@ -39,7 +41,13 @@ describe('localizeHtml mit der echten index.html', () => {
       [...doc.head.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => l.outerHTML)
     expect(hreflangs(en)).toEqual(hreflangs(de))
     expect(hreflangs(en)).toHaveLength(3)
-    expect(en.body.innerHTML).toBe(de.body.innerHTML)
+    // Einzige Änderung im Body: die statische H1 im App-Container.
+    const bodyOf = (doc: Document) => {
+      const clone = doc.body.cloneNode(true) as HTMLElement
+      clone.querySelector('#app')!.innerHTML = ''
+      return clone.innerHTML
+    }
+    expect(bodyOf(en)).toBe(bodyOf(de))
     expect(en.head.children.length).toBe(de.head.children.length)
     // SSI-Includes (Nav, Footer, Cookie-Banner) müssen in der englischen Datei erhalten bleiben.
     const includes = (html: string) => html.match(/<!--#include [^>]*-->/g) ?? []
@@ -103,5 +111,33 @@ describe('localizeHtml Randfälle', () => {
     expect(() => localizeHtml('<html lang="de"><title>x</title>', 'en', meta, SITE_URL)).toThrow(
       /head/,
     )
+  })
+})
+
+describe('H1 im Roh-HTML', () => {
+  const h1s = (html: string) => [...parse(html).querySelectorAll('h1')].map((h) => h.textContent)
+
+  it('index.html: genau eine H1 im App-Container, gleich dem deutschen app.title', () => {
+    expect(h1s(indexHtml)).toEqual([PAGE_H1.de])
+    expect(parse(indexHtml).querySelector('#app > h1')).not.toBeNull()
+    expect(PAGE_H1.de).toBe(deMessages.app.title)
+    expect(PAGE_H1.en).toBe(enMessages.app.title)
+  })
+
+  it('englische Fassung trägt die englische H1', () => {
+    expect(h1s(localizeHtml(indexHtml, 'en', PAGE_META.en, SITE_URL, PAGE_H1.en))).toEqual([
+      PAGE_H1.en,
+    ])
+  })
+
+  it('Titel haben höchstens 65 Zeichen (escaped)', () => {
+    for (const meta of [PAGE_META.de, PAGE_META.en]) {
+      expect(escapeHtml(meta.title).length).toBeLessThanOrEqual(65)
+    }
+  })
+
+  it('fehlender H1-Container bricht ab', () => {
+    const broken = indexHtml.replace('<div id="app"><h1>', '<div id="app"><h2>')
+    expect(() => localizeHtml(broken, 'en', PAGE_META.en, SITE_URL, 'H')).toThrow(/h1/)
   })
 })

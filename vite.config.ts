@@ -1,7 +1,7 @@
 // vite.config.ts
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { PAGE_META, SITE_URL } from './src/i18n/pageMeta'
+import { PAGE_META, PAGE_H1, SITE_URL } from './src/i18n/pageMeta'
 import { localizeHtml } from './src/utils/localizeHtml'
 
 /**
@@ -25,7 +25,7 @@ function localizedIndexHtml(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'index.en.html',
-        source: localizeHtml(html, 'en', PAGE_META.en, SITE_URL),
+        source: localizeHtml(html, 'en', PAGE_META.en, SITE_URL, PAGE_H1.en),
       })
     },
   }
