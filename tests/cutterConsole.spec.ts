@@ -50,7 +50,10 @@ describe('Konsolen-Look des Editors', () => {
 
   it('begrenzt jede Regel auf #app .app-page.eq-look', () => {
     const unscoped = selectors(css).filter(
-      (s) => !/^(?::root\[data-theme='(?:light|dark)'\] )?#app \.app-page\.eq-look\b/.test(s),
+      (s) =>
+        !/^(?::root\[data-theme='(?:light|dark)'\] )?#app \.app-page\.eq-look\b/.test(
+          s.replace(/\s+/g, ' '),
+        ),
     )
     expect(unscoped).toEqual([])
   })

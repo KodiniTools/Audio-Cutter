@@ -688,3 +688,215 @@
     border-radius: 20px;
   }
 }
+
+/* ==========================================================================
+   Helles Theme: Konsole hell (Wunsch 2026-12-06, hebt „Konsole bleibt dunkel“ auf)
+   --------------------------------------------------------------------------
+   Gleiche Form wie im Dunkelmodus, aber mit den hellen --ds-*-Tokens der
+   rechten Seitenleiste (Color-Extractor-Schema). Der Dunkelmodus bleibt
+   unverändert, alle Regeln hier hängen an :root[data-theme='light'].
+   Kontraste (WCAG AA, tests/consoleLightContrast.spec.ts prüft sie):
+     Text #14213a auf Knopf-Unterkante #e8e5dd 12,8:1   Muted #56627a auf #e8e5dd 5,0:1
+     Gold-Text #8f6320 auf #f0eee8 4,6:1   Danger #b42f2f auf #e8e5dd 4,9:1
+     Rahmen interaktiver Controls #7d7668 auf #f0eee8 3,9:1   Fokus #175a77 ≥ 6,5:1
+     Plattenschrift #1b2230 auf hellstem/dunkelstem Metall ≥ 10:1
+   ========================================================================== */
+:root[data-theme='light'] #app .app-page.eq-look {
+  --eq-console-bg: linear-gradient(180deg, #ffffff, #f6f5f1);
+  --eq-console-border: #e2dfd7;
+  --eq-console-text: #14213a;
+  --eq-console-muted: #56627a;
+  --eq-console-gold: #8f6320;
+  --eq-console-btn: linear-gradient(180deg, #ffffff, #f0eee8);
+  --eq-console-btn-hover: linear-gradient(180deg, #fbfaf7, #e8e5dd);
+  --eq-console-btn-border: #7d7668;
+  --eq-screen-bg: linear-gradient(180deg, #f6f5f1, #f0eee8);
+  --eq-screen-border: #e2dfd7;
+  --eq-lcd-bg: #ffffff;
+  --eq-lcd-border: #cbc6ba;
+  --eq-lcd-grid:
+    repeating-linear-gradient(90deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 10%),
+    repeating-linear-gradient(0deg, rgba(20, 33, 58, 0.05) 0 1px, transparent 1px 25%);
+  --eq-rail-dark: #e8e5dd;
+  --eq-rail-blue: #2a7bd0;
+  --eq-metal-plate:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.35) 0 1px,
+      rgba(0, 0, 0, 0.025) 1px 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(
+      90deg,
+      #d4d7dc 0%,
+      #eceef1 18%,
+      #fafbfc 32%,
+      #e2e4e8 50%,
+      #f3f4f6 66%,
+      #dadde1 84%,
+      #d6d9dd 100%
+    );
+  --eq-focus: #175a77;
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console {
+  --ds-surface-0: #ffffff;
+  --ds-surface-1: #ffffff;
+  --ds-surface-2: #f0eee8;
+  --ds-surface-3: #e8e5dd;
+  --ds-border: #e2dfd7;
+  --ds-border-strong: #7d7668;
+  --ds-text: #14213a;
+  --ds-text-2: #3f4a60;
+  --ds-text-3: #56627a;
+  --ds-accent: #c9984d;
+  --ds-accent-hover: #b8842f;
+  --ds-accent-soft: rgba(201, 152, 77, 0.16);
+  --ds-on-accent: #14213a;
+  --ds-link: #0f5aa8;
+  --ds-success: #177a42;
+  --ds-warning: #9a6416;
+  --ds-danger: #b42f2f;
+  --ds-info: #0f5aa8;
+  --ds-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--eq-focus);
+
+  box-shadow:
+    var(--eq-console-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color-scheme: light;
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-drop-overlay {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-screen {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 3px rgba(40, 30, 10, 0.08);
+}
+
+/* Anzeigen (LCD, Messwerte, Eingaben, Schiene): weiß mit sichtbarem Rand */
+:root[data-theme='light']
+  #app
+  .app-page.eq-look
+  :is(.eq-console .dropzone, .cutter-waveform__canvas) {
+  border-color: var(--eq-lcd-border);
+  box-shadow: inset 0 1px 2px rgba(20, 33, 58, 0.06);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console .dropzone:hover:not(.dragging),
+:root[data-theme='light'] #app .app-page.eq-look .eq-console .dropzone:focus-visible {
+  border-color: var(--eq-console-gold);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .cutter-waveform [role='scrollbar'] {
+  border-color: var(--eq-console-btn-border);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .cutter-waveform__metric {
+  border-color: var(--eq-lcd-border);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .cutter-waveform__metric:nth-child(2) {
+  border-color: var(--eq-console-gold);
+  background: #fbf6ec;
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console .dropzone-icon,
+:root[data-theme='light'] #app .app-page.eq-look .eq-console :is(.btn-history, .transport-btn) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(40, 30, 10, 0.1);
+}
+
+:root[data-theme='light']
+  #app
+  .app-page.eq-look
+  .eq-console
+  :is(.btn-history, .transport-btn):hover:not(:disabled) {
+  border-color: var(--eq-console-gold);
+}
+
+:root[data-theme='light']
+  #app
+  .app-page.eq-look
+  .eq-console
+  :is(.btn-history, .transport-btn).is-active {
+  background: #fbf6ec;
+  box-shadow: 0 0 0 1px var(--eq-console-gold);
+}
+
+/* Deaktiviert: ohne Deckkraft-Trick, damit die Beschriftung lesbar bleibt (4,6:1) */
+:root[data-theme='light']
+  #app
+  .app-page.eq-look
+  .eq-console
+  :is(.btn-history, .transport-btn):disabled {
+  border-color: #cbc6ba;
+  background: #f0eee8;
+  color: #56627a;
+  box-shadow: none;
+  opacity: 1;
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console .transport-btn--primary,
+:root[data-theme='light']
+  #app
+  .app-page.eq-look
+  .eq-console
+  .transport-btn--primary:hover:not(:disabled) {
+  border-color: var(--eq-knob-border);
+  background: var(--eq-knob-gold);
+  color: var(--eq-on-knob);
+  box-shadow:
+    0 2px 4px rgba(40, 30, 10, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console .volume-control {
+  background: var(--eq-lcd-bg);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console .volume-reset {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console input[type='range'] {
+  box-shadow:
+    inset 0 1px 2px rgba(20, 33, 58, 0.15),
+    0 0 0 1px var(--eq-console-btn-border);
+}
+
+/* Zeitfelder: helle gebürstete Platte, Eingaben weiß mit dunklem Rand */
+:root[data-theme='light'] #app .app-page.eq-look .cutter-time-card {
+  border-color: #b9bcc2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px rgba(40, 30, 10, 0.12);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console :is(.field-input, .field-select) {
+  border-color: var(--eq-console-btn-border);
+  background: #ffffff;
+  color: var(--eq-console-text);
+  box-shadow: inset 0 1px 2px rgba(20, 33, 58, 0.1);
+}
+
+:root[data-theme='light']
+  #app
+  .app-page.eq-look
+  .eq-console
+  :is(.field-input, .field-select):focus-visible {
+  border-color: var(--eq-focus);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .cutter-time-card .btn-history {
+  border-color: var(--eq-console-btn-border);
+}
+
+:root[data-theme='light'] #app .app-page.eq-look .eq-console .cutter-time-card .cutter-time-value {
+  color: var(--eq-console-gold);
+}

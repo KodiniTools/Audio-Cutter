@@ -6,7 +6,8 @@ import { useAudioCutterStore } from '../stores/audioCutter'
 import { useWaveform } from '../composables/useWaveform'
 import { absToView, centerForStart, clampZoom, viewToAbs, viewWindow } from '../utils/zoom'
 import { formatMs } from '../utils/audioMath'
-import { themeColorsV2 } from '../design-system/tokens-v2'
+import { useSettingsStore } from '../stores/settings'
+import { waveformCanvasColors } from '../utils/canvasPalette'
 
 const { t } = useI18n({ useScope: 'global' })
 const store = useAudioCutterStore()
@@ -47,26 +48,11 @@ const moved = ref(false)
 const downX = ref(0)
 const DRAG_THRESHOLD_PX = 3
 
-// Konsolen-Look (wie der MP3-Konverter): Das Display ist in beiden Themes
-// dunkel, deshalb zeichnet das Canvas immer mit der dunklen Palette auf
-// transparentem Grund; Fläche und Raster kommen aus assets/cutter-console.css.
-// Blau kennzeichnet das Signal, Gold begrenzt die Auswahl.
-const CANVAS_THEME = 'dark' as const
-const colors = computed(() => {
-  const c = themeColorsV2(CANVAS_THEME)
-  return {
-    waveform: c.info,
-    regionFill: c.accentSoft,
-    regionStartBorder: c.warning,
-    regionEndBorder: c.warning,
-    playhead: c.text,
-    background: 'transparent',
-    axis: c.border,
-    // Fade-Vorschau: Kurve in Gold, Abdunklung des gedämpften Bereichs.
-    fadeLine: c.accent,
-    fadeShade: 'rgba(0, 0, 0, 0.45)',
-  }
-})
+// Konsolen-Look (wie der MP3-Konverter): Das Display folgt dem Theme (dunkles
+// bzw. weißes LCD); das Canvas zeichnet auf transparentem Grund, Fläche und
+// Raster kommen aus assets/cutter-console.css. Blau = Signal, Gold = Auswahl.
+const settings = useSettingsStore()
+const colors = computed(() => waveformCanvasColors(settings.theme))
 
 /** Fade-Hüllkurve in Anteilen [0..1] der Gesamtlänge (für das Canvas). */
 const fadeFracs = computed(() => {
@@ -369,7 +355,13 @@ defineExpose({
           :disabled="!canUndo"
           @click="store.undo()"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 9h11a5 5 0 0 1 0 10h-2" />
           </svg>
@@ -382,7 +374,13 @@ defineExpose({
           :disabled="!canRedo"
           @click="store.redo()"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" stroke-linejoin="round" d="m15 14 5-5-5-5" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 9H9a5 5 0 0 0 0 10h2" />
           </svg>
@@ -396,7 +394,13 @@ defineExpose({
           :title="t('waveform.followMarker')"
           @click="followMarker = !followMarker"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="3" />
             <path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3" />
           </svg>
@@ -412,7 +416,13 @@ defineExpose({
           :disabled="!canZoomOut"
           @click="zoomOut"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" d="M5 12h14" />
           </svg>
         </button>
@@ -424,7 +434,13 @@ defineExpose({
           :disabled="!canZoomIn"
           @click="zoomIn"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
             <path stroke-linecap="round" d="M12 5v14M5 12h14" />
           </svg>
         </button>
