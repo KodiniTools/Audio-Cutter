@@ -158,10 +158,9 @@ describe('Partials und Modals', () => {
 })
 
 describe('Waveform-Canvas', () => {
-  it('zeichnet mit Token-Farben der dunklen Palette (Konsolen-Display in beiden Themes)', () => {
+  it('zeichnet mit der Canvas-Palette des aktiven Themes (Display folgt dem Theme)', () => {
     const src = readFileSync(join(SRC_DIR, 'components', 'WaveformEditor.vue'), 'utf8')
     expect(src.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([])
-    expect(src).toMatch(/CANVAS_THEME = 'dark'/)
-    expect(src).toMatch(/themeColorsV2\(CANVAS_THEME\)/)
+    expect(src).toMatch(/waveformCanvasColors\(settings\.theme\)/)
   })
 })
