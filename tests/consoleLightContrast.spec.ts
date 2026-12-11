@@ -69,16 +69,6 @@ describe('helle Konsole: Controls und Fokus ≥ 3:1', () => {
   })
 })
 
-describe('helle Konsole: Goldknöpfe mit weißer Schrift', () => {
-  it('Weiß ≥ 4,5:1 auf jedem Stopp des Goldverlaufs', () => {
-    expect(lightVar('--eq-on-knob')).toBe('#ffffff')
-    const grad = lightCss.match(/--eq-knob-gold:\s*linear-gradient\(([^;]+)\);/)
-    const stops = grad?.[1].match(/#[0-9a-f]{6}/gi) ?? []
-    expect(stops.length).toBeGreaterThanOrEqual(2)
-    for (const stop of stops) expect(contrast('#ffffff', stop)).toBeGreaterThanOrEqual(4.5)
-  })
-})
-
 describe('Canvas-Palette', () => {
   it('hell: Signal, Auswahlmarker, Abspielkopf und Fade-Kurve ≥ 3:1 zu Weiß', () => {
     const c = waveformCanvasColors('light')

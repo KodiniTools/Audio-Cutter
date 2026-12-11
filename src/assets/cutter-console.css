@@ -700,7 +700,7 @@
      Gold-Text #8f6320 auf #f0eee8 4,6:1   Danger #b42f2f auf #e8e5dd 4,9:1
      Rahmen interaktiver Controls #7d7668 auf #f0eee8 3,9:1   Fokus #175a77 ≥ 6,5:1
      Plattenschrift #1b2230 auf hellstem/dunkelstem Metall ≥ 10:1
-     Goldknopf: Weiß auf dem hellsten Verlaufsstopp #9c6c26 4,6:1
+     Knöpfe: siehe assets/kodini-gold-buttons.css
    ========================================================================== */
 :root[data-theme='light'] #app .app-page.eq-look {
   --eq-console-bg: linear-gradient(180deg, #ffffff, #f6f5f1);
@@ -738,12 +738,6 @@
       #d6d9dd 100%
     );
   --eq-focus: #175a77;
-  /* Goldknöpfe mit weißer Schrift (Wunsch 2026-12-07): dunkler KodiniTools-Verlauf
-     wie --cutter-button-gold-grad; Weiß auf dem hellsten Stopp #9c6c26 = 4,58:1. */
-  --eq-knob-gold: linear-gradient(180deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
-  --eq-knob-gold-side: linear-gradient(90deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
-  --eq-knob-border: #4a2f0a;
-  --eq-on-knob: #ffffff;
 }
 
 :root[data-theme='light'] #app .app-page.eq-look .eq-console {
@@ -906,25 +900,4 @@
 
 :root[data-theme='light'] #app .app-page.eq-look .eq-console .cutter-time-card .cutter-time-value {
   color: var(--eq-console-gold);
-}
-
-/* Goldknöpfe hell: Hover dunkelt ab statt aufzuhellen, damit Weiß ≥ 4,5:1 bleibt */
-:root[data-theme='light'] #app .app-page.eq-look .eq-panel .export-btn-primary,
-:root[data-theme='light'] #app .app-page.eq-look .eq-console .transport-btn--primary {
-  box-shadow:
-    0 2px 4px rgba(40, 30, 10, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-:root[data-theme='light'] #app .app-page.eq-look .eq-panel .export-btn-primary:hover:not(:disabled),
-:root[data-theme='light']
-  #app
-  .app-page.eq-look
-  .eq-console
-  .transport-btn--primary:hover:not(:disabled) {
-  background: var(--cutter-button-gold-grad-hover);
-  box-shadow:
-    0 2px 4px rgba(40, 30, 10, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  filter: none;
 }

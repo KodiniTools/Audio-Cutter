@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Einheitlicher Goldknopf für ALLE Schaltflächen der App (Wunsch 2026-12-11)
+   --------------------------------------------------------------------------
+   KodiniTools-Designregel für den Konsolen-Look (Bildkonverter, Color Extractor):
+   heller Goldknopf #f7dca0 / #d9a856 / #b07a2c / #e2b56a.
+     Hell:   weiße Schrift NUR mit geschlossener dunkler Kontur (#4a2f0a, 1px in
+             8 Richtungen, ohne Weichzeichnung; Icons per drop-shadow).
+             Weiß zur Kontur 12,5:1. Weiß auf Hellgold ohne Kontur nie.
+     Dunkel: dunkle Schrift #2a1a04, auf dem dunkelsten Stopp #b07a2c 4,5:1.
+   Aktiv (Umschalter an): Dunkelgold-Verlauf mit weißer Schrift (≥ 4,6:1) und
+   dunklem Rand, damit der Zustand nicht nur über die Farbe erkennbar ist.
+   Der doppelte ID-Anteil (#app#app) schlägt die älteren Knopfregeln in
+   style.css, kodini-stage3.css und cutter-console.css, ohne sie umzubauen.
+   Die globale Navigation (SSI-Partial, von allen Tools geteilt) bleibt außen vor.
+   ========================================================================== */
+:root {
+  --kodini-knob-gold: linear-gradient(180deg, #f7dca0 0%, #d9a856 38%, #b07a2c 62%, #e2b56a 100%);
+  --kodini-knob-border: #4a2f0a;
+  --kodini-knob-ink: #2a1a04;
+  --kodini-knob-contour: #4a2f0a;
+  --kodini-knob-text-shadow: none;
+  --kodini-knob-icon-filter: none;
+  --kodini-knob-active: linear-gradient(180deg, #9c6c26 0%, #7a5218 45%, #4a2f0a 100%);
+}
+
+:root[data-theme='light'] {
+  --kodini-knob-ink: #ffffff;
+  --kodini-knob-text-shadow:
+    1px 0 0 var(--kodini-knob-contour), -1px 0 0 var(--kodini-knob-contour),
+    0 1px 0 var(--kodini-knob-contour), 0 -1px 0 var(--kodini-knob-contour),
+    1px 1px 0 var(--kodini-knob-contour), -1px -1px 0 var(--kodini-knob-contour),
+    1px -1px 0 var(--kodini-knob-contour), -1px 1px 0 var(--kodini-knob-contour);
+  --kodini-knob-icon-filter: drop-shadow(1px 0 0 var(--kodini-knob-contour))
+    drop-shadow(-1px 0 0 var(--kodini-knob-contour)) drop-shadow(0 1px 0 var(--kodini-knob-contour))
+    drop-shadow(0 -1px 0 var(--kodini-knob-contour));
+}
+
+#app#app :is(button, .cutter-landing__button, .cutter-home-link),
+#app#app :is(button, .cutter-landing__button, .cutter-home-link):hover:not(:disabled) {
+  border: 1px solid var(--kodini-knob-border);
+  background: var(--kodini-knob-gold);
+  color: var(--kodini-knob-ink);
+  text-shadow: var(--kodini-knob-text-shadow);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  opacity: 1;
+}
+
+#app#app :is(button, .cutter-landing__button, .cutter-home-link) svg {
+  filter: var(--kodini-knob-icon-filter);
+}
+
+#app#app :is(button, .cutter-landing__button, .cutter-home-link):hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+/* Umschalter an (Marker folgen, Vorschau läuft) */
+#app#app button.is-active,
+#app#app button.is-active:hover:not(:disabled) {
+  border-color: var(--kodini-knob-border);
+  background: var(--kodini-knob-active);
+  color: #ffffff;
+  text-shadow: none;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 0 0 1px var(--kodini-knob-border);
+}
+
+#app#app button.is-active svg {
+  filter: none;
+}
+
+/* Deaktiviert: entsättigt und flach, Beschriftung behält Kontur bzw. dunkle Schrift */
+#app#app button:disabled {
+  box-shadow: none;
+  filter: grayscale(0.7);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#app#app :is(button, .cutter-landing__button, .cutter-home-link):focus-visible {
+  outline: 2px solid var(--cutter-button-focus);
+  outline-offset: 2px;
+}
