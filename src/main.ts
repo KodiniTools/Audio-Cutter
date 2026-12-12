@@ -10,6 +10,7 @@ import './assets/kodini-stage1.css'
 import './assets/kodini-stage2.css'
 import './assets/kodini-stage3.css'
 import './assets/kodini-stage4.css'
+import './assets/kodini-gold-buttons.css'
 
 // Erkannte Sprache <html lang> setzen UND in beide localStorage-Keys
 // schreiben, damit die per SSI geladene globale Nav (initialisiert sich erst
