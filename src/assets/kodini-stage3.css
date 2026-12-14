@@ -41,8 +41,7 @@ body > .global-nav.global-nav button {
   background-color: var(--button-fill) !important;
 }
 
-#app :is(.cutter-landing__button--primary, .export-btn-primary, .transport-btn--primary),
-body > .global-nav.global-nav .global-nav-lang-btn.active {
+#app :is(.cutter-landing__button--primary, .export-btn-primary, .transport-btn--primary) {
   --button-fill: var(--cutter-button-gold);
   --button-ink: var(--cutter-button-gold-ink);
   --button-border: transparent;
@@ -60,22 +59,7 @@ body > .global-nav.global-nav .global-nav-lang-btn.active {
   background-image: var(--cutter-button-gold-grad-hover);
 }
 
-body > .global-nav.global-nav .global-nav-lang-btn.active {
-  background-color: var(--button-fill) !important;
-  background-image: var(--cutter-button-gold-grad) !important;
-}
-
-/* style.css erzwingt für alle Elemente der Navigation
-   color: var(--ds-text) !important (Selektor mit :not(#app)). Die weiße
-   Beschriftung auf Dunkelgold braucht deshalb !important und zwei ID-Anteile. */
-body > .global-nav:not(#app):not(#modal-portal) .global-nav-lang-btn.active {
-  color: var(--cutter-button-gold-ink) !important;
-}
-
-body > .global-nav.global-nav .global-nav-lang-btn.active:hover {
-  background-color: var(--button-hover) !important;
-  background-image: var(--cutter-button-gold-grad-hover) !important;
-}
+/* Sprachumschalter (.global-nav-lang-*): nur zentral im Home-Partial gestylt (Hellgold). */
 
 #app :is(.export-btn-danger, .btn-danger) {
   --button-ink: var(--ds-danger);

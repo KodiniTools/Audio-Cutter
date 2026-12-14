@@ -34,10 +34,9 @@ describe('Button-Verlauf (Equalizer-19-Muster)', () => {
     },
   )
 
-  it('Hauptbuttons und aktive Sprachauswahl nutzen den Verlauf', () => {
+  it('Hauptbuttons nutzen den Verlauf, die Sprachauswahl kommt zentral aus dem Home-Partial', () => {
     expect(stage3).toMatch(/background-image: var\(--cutter-button-gold-grad\);/)
-    expect(stage3).toMatch(/background-image: var\(--cutter-button-gold-grad\) !important;/)
     expect(stage3).toMatch(/background-image: var\(--cutter-button-gold-grad-hover\);/)
-    expect(stage3).toMatch(/background-image: var\(--cutter-button-gold-grad-hover\) !important;/)
+    expect(stage3).not.toMatch(/\.global-nav-lang-btn/)
   })
 })

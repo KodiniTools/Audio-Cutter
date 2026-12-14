@@ -80,7 +80,7 @@ body > .global-nav .global-nav-controls {
   flex-shrink: 0;
 }
 
-body > .global-nav :is(.global-nav-theme-toggle, .global-nav-lang-switcher, .global-nav-hamburger) {
+body > .global-nav :is(.global-nav-theme-toggle, .global-nav-hamburger) {
   border: 1px solid var(--cutter-nav-line);
   border-radius: var(--ds-radius-md);
   background-color: var(--ds-surface-2) !important;
@@ -97,10 +97,7 @@ body > .global-nav .global-nav-theme-toggle:hover {
   box-shadow: none;
 }
 
-body > .global-nav .global-nav-lang-btn.active {
-  background-color: var(--ds-accent) !important;
-  color: var(--ac-on-accent-strong);
-}
+/* Sprachumschalter (.global-nav-lang-*): nur zentral im Home-Partial gestylt. */
 
 body > .global-nav :is(a, button):focus-visible {
   outline: 2px solid var(--cutter-nav-cyan);
