@@ -91,51 +91,6 @@ const titleParts = computed(() => {
         </h2>
         <div class="cutter-landing__cards">
           <article v-for="index in features" :key="index" class="cutter-landing__card">
-            <span class="cutter-landing__icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <!-- Bereich wählen: Klammern um eine Auswahl -->
-                <template v-if="index === 0">
-                  <path d="M6 4H4v16h2" />
-                  <path d="M18 4h2v16h-2" />
-                  <path d="M9 12h6" />
-                </template>
-                <!-- Behalten oder entfernen: Schere -->
-                <template v-else-if="index === 1">
-                  <circle cx="6" cy="6" r="3" />
-                  <circle cx="6" cy="18" r="3" />
-                  <path d="M8.1 8.1 20 20" />
-                  <path d="M8.1 15.9 20 4" />
-                </template>
-                <!-- Fades: ansteigende und abfallende Kurve -->
-                <template v-else-if="index === 2">
-                  <path d="M3 19c5 0 6-14 9-14s4 14 9 14" />
-                </template>
-                <!-- Vorhören: Kopfhörer -->
-                <template v-else-if="index === 3">
-                  <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
-                  <path d="M3 14h3v6H4a1 1 0 0 1-1-1z" />
-                  <path d="M21 14h-3v6h2a1 1 0 0 0 1-1z" />
-                </template>
-                <!-- Exportieren: Download -->
-                <template v-else-if="index === 4">
-                  <path d="M12 4v11" />
-                  <path d="m7 10 5 5 5-5" />
-                  <path d="M5 20h14" />
-                </template>
-                <!-- Datenschutz: Schild mit Haken -->
-                <template v-else>
-                  <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" />
-                  <path d="m9 12 2 2 4-4" />
-                </template>
-              </svg>
-            </span>
             <h3>{{ t(`landing.features.${index}.0`) }}</h3>
             <p>{{ t(`landing.features.${index}.1`) }}</p>
           </article>
@@ -164,10 +119,13 @@ const titleParts = computed(() => {
           {{ t('landing.faqTitle') }}
         </h2>
         <div class="cutter-landing__faq-list">
-          <article v-for="index in faq" :key="index" class="cutter-landing__faq-item">
-            <h3>{{ t(`landing.faq.${index}.0`) }}</h3>
+          <details v-for="index in faq" :key="index" class="cutter-landing__faq-item">
+            <summary>
+              <h3>{{ t(`landing.faq.${index}.0`) }}</h3>
+              <span class="cutter-landing__faq-marker" aria-hidden="true"></span>
+            </summary>
             <p>{{ t(`landing.faq.${index}.1`) }}</p>
-          </article>
+          </details>
         </div>
       </div>
     </section>

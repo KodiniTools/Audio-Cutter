@@ -67,36 +67,84 @@
   color: var(--cutter-heading-accent);
 }
 
+/* FAQ: aufklappbare Karten (natives <details>, per Tastatur bedienbar) */
 .cutter-landing__faq-list {
+  display: grid;
+  gap: var(--ds-space-3);
   max-width: 820px;
   margin: 0 auto;
 }
 
 .cutter-landing__faq-item {
-  padding-block: var(--ds-space-5);
-  border-top: var(--ds-border-width) solid var(--ds-border);
+  border: var(--ds-border-width) solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-lg);
+  background: var(--cutter-card-gradient);
 }
 
-.cutter-landing__faq-item:first-child {
-  padding-top: 0;
-  border-top: 0;
+.cutter-landing__faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  min-height: var(--ds-row-height);
+  padding: var(--ds-space-3) var(--ds-space-5);
+  border-radius: var(--ds-radius-lg);
+  cursor: pointer;
+  list-style: none;
 }
 
-.cutter-landing__faq-item:last-child {
-  padding-bottom: 0;
+.cutter-landing__faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.cutter-landing__faq-item summary:hover h3 {
+  color: var(--cutter-heading-accent);
+}
+
+.cutter-landing__faq-item summary:focus-visible {
+  outline: 2px solid var(--cutter-button-focus);
+  outline-offset: 2px;
 }
 
 .cutter-landing__faq-item h3 {
-  margin: 0 0 var(--ds-space-2);
+  margin: 0;
   font-size: var(--ds-text-lg);
   line-height: var(--ds-leading-tight);
   color: var(--ds-text);
 }
 
+/* Pfeil aus zwei Rahmenkanten: zeigt zu nach unten, offen nach oben */
+.cutter-landing__faq-marker {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--ds-space-1);
+  border-right: 2px solid var(--ds-text-2);
+  border-bottom: 2px solid var(--ds-text-2);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform var(--ds-duration) var(--ds-ease);
+}
+
+.cutter-landing__faq-item[open] .cutter-landing__faq-marker {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.cutter-landing__faq-item[open] summary {
+  border-bottom: var(--ds-border-width) solid var(--ds-border);
+  border-radius: var(--ds-radius-lg) var(--ds-radius-lg) 0 0;
+}
+
 .cutter-landing__faq-item p {
   margin: 0;
+  padding: var(--ds-space-4) var(--ds-space-5) var(--ds-space-5);
   font-size: var(--ds-text-md);
   color: var(--ds-text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cutter-landing__faq-marker {
+    transition: none;
+  }
 }
 
 .cutter-landing__tools .cutter-landing__card {
