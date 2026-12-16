@@ -15,30 +15,115 @@ export default {
   landing: {
     category: 'Audiobearbeitung',
     title: 'Audio-Schneider',
+    titleSub: 'Audiodateien millisekundengenau im Browser schneiden',
     description:
-      'Schneiden Sie Audiodateien millisekundengenau. Markieren Sie den gewünschten Bereich in der Wellenform, hören Sie ihn vor und exportieren Sie Ihren Schnitt.',
+      'Schneide Audiodateien direkt im Browser, kostenlos und ohne Registrierung. Markiere den gewünschten Bereich in der Wellenform, höre den Schnitt vor und exportiere deine Datei als WAV, MP3, FLAC, OGG, AAC oder WebM.',
     open: 'Audio-Schneider öffnen',
     featuresLink: 'Funktionen ansehen',
-    trust: ['Ohne Anmeldung', 'Lokale Verarbeitung im Browser'],
+    facts: [
+      [
+        'Verarbeitung',
+        'Lokal im Browser. Optionaler Server-Modus (Server in Deutschland) für OGG sowie als Ersatz für AAC und Opus.',
+      ],
+      ['Exportformate', 'WAV, MP3, FLAC, OGG, AAC (M4A), WebM (Opus)'],
+      ['Zugang', 'Kostenlos · Ohne Anmeldung · Keine Installation'],
+    ],
     imageAlt:
       'Tonstudio mit Mischpult: Der mittlere Bildschirm zeigt eine Wellenform mit gold markiertem Schnittbereich zwischen Start- und Endmarke',
-    featureTitle: 'Vom Audiotrack zum fertigen Schnitt',
+    featureTitle: 'Funktionen im Überblick',
     features: [
       [
-        'Bereich präzise wählen',
-        'Setzen Sie Anfang und Ende in der Wellenform oder geben Sie die Zeiten millisekundengenau ein.',
+        'Millisekundengenaue Auswahl',
+        'Ziehe Start- und Endpunkt direkt in der interaktiven Wellenform oder gib die Zeiten auf die Millisekunde genau ein. Zoom und Feinschritte von 1, 10 und 100 ms helfen bei exakten Schnitten.',
       ],
       [
-        'Schnitt vorhören',
-        'Hören Sie die Auswahl ab. Behalten oder entfernen Sie den markierten Abschnitt und setzen Sie bei Bedarf Fades.',
+        'Behalten oder entfernen',
+        'Speichere nur den markierten Ausschnitt, zum Beispiel für Klingeltöne oder Snippets, oder schneide einen ungewollten Abschnitt aus der Mitte heraus. Jeden Schritt kannst du rückgängig machen.',
       ],
       [
-        'Datei exportieren',
-        'Speichern Sie Ihren Schnitt im Browser als WAV, MP3 oder FLAC. Weitere Formate hängen vom Verarbeitungsmodus ab.',
+        'Fade-In und Fade-Out',
+        'Blende Anfang und Ende des Schnitts weich ein oder aus, damit keine Knackgeräusche entstehen. Dauer und Kurvenform legst du selbst fest.',
+      ],
+      [
+        'Direkt vorhören',
+        'Kontrolliere deine Auswahl samt gesetzter Blenden im integrierten Player, bevor du schneidest und exportierst.',
+      ],
+      [
+        'Flexible Exportformate',
+        'Speichere deinen Schnitt lokal im Browser als WAV (16, 24 oder 32 Bit), MP3 (bis 320 kbps) oder FLAC. AAC und Opus (WebM) entstehen ebenfalls lokal, wenn dein Browser sie erzeugen kann. OGG läuft über den optionalen Server-Modus.',
+      ],
+      [
+        'Datenschutz und Transparenz',
+        'Laden, Schneiden, Vorhören und der Export im Browser-Modus laufen komplett auf deinem Gerät. Nur wenn du die Verarbeitung auf „Server“ umstellst, wird der Ausschnitt per HTTPS verschlüsselt an unseren Server in Deutschland übertragen und nach der Umwandlung automatisch gelöscht.',
       ],
     ],
+    stepsTitle: 'In drei Schritten zum fertigen Schnitt',
+    steps: [
+      [
+        'Audiodatei laden',
+        'Öffne den Audio-Schneider und lade deine Datei, zum Beispiel MP3, WAV, FLAC, OGG, AAC oder M4A. Das geht per Drag-and-drop, über die Dateiauswahl oder aus der Zwischenablage.',
+      ],
+      [
+        'Bereich festlegen und vorhören',
+        'Setze Anfang und Ende in der Wellenform, wähle „Auswahl behalten“ oder „Auswahl entfernen“, ergänze bei Bedarf Fade-In und Fade-Out und höre das Ergebnis zur Kontrolle ab.',
+      ],
+      [
+        'Schnitt exportieren',
+        'Klicke auf „Schneiden“, wähle dein Zielformat und lade die fertige Audiodatei direkt auf dein Gerät herunter.',
+      ],
+    ],
+    faqTitle: 'Häufig gestellte Fragen',
+    faq: [
+      [
+        'Welche Audioformate kann ich laden und exportieren?',
+        'Du kannst alle gängigen Formate laden, die dein Browser abspielt, darunter MP3, WAV, FLAC, OGG, AAC und M4A. Beim Export stehen dir WAV, MP3 und FLAC immer lokal im Browser zur Verfügung. AAC (M4A) und Opus (WebM) erzeugt der Audio-Schneider ebenfalls lokal, wenn dein Browser das unterstützt. OGG sowie AAC und Opus in Browsern ohne diese Unterstützung exportierst du über den optionalen Server-Modus.',
+      ],
+      [
+        'Werden meine Audiodateien auf einen Server hochgeladen?',
+        'Im Browser-Modus nicht: Beim Laden, Schneiden, Vorhören und beim Export verlassen deine Dateien dein Gerät nicht. Nur wenn du die Verarbeitung bewusst auf „Server“ umstellst, etwa für OGG, wird der fertige Ausschnitt per HTTPS verschlüsselt an unseren Server in Deutschland übertragen, dort umgewandelt und danach automatisch gelöscht.',
+      ],
+      [
+        'Welches Exportformat soll ich wählen: WAV, MP3 oder FLAC?',
+        'Wenn du die Datei später weiterbearbeiten möchtest, zum Beispiel im Audio-Normalizer oder im Equalizer, wähle WAV oder FLAC. Beide speichern den Schnitt verlustfrei, WAV auf Wunsch mit 24 Bit oder 32 Bit Float, FLAC mit 16 Bit. Für das Abspielen auf Smartphone und Autoradio oder für den Versand ist MP3 die kompatibelste Wahl.',
+      ],
+      [
+        'Kann ich einen Teil aus der Mitte einer Audiodatei herausschneiden?',
+        'Ja. Markiere den Bereich und wähle „Auswahl entfernen“. Der Audio-Schneider löscht den Abschnitt und verbindet den Rest. Das ist praktisch für Versprecher, Werbung oder lange Pausen. Mit „Auswahl behalten“ bleibt dagegen nur der markierte Ausschnitt übrig.',
+      ],
+      [
+        'Ist der Audio-Schneider kostenlos und ohne Zeitlimit?',
+        'Ja. Du nutzt alle Schnitt- und Exportfunktionen kostenlos und ohne Anmeldung. Im Browser-Modus hängt die maximale Dateilänge nur vom Arbeitsspeicher deines Geräts ab. Im Server-Modus darf der Ausschnitt als WAV höchstens 300 MB groß sein.',
+      ],
+      [
+        'Funktioniert der Audio-Schneider auch auf dem Smartphone?',
+        'Ja. Der Audio-Schneider läuft in aktuellen Browsern auf Smartphone, Tablet und Computer. Auf Touch-Geräten setzt du den Abspielpunkt per Tippen und zoomst mit zwei Fingern in die Wellenform.',
+      ],
+    ],
+    toolsTitle: 'Passende KodiniTools für deinen Workflow',
+    toolsLead:
+      'An Audio-Normalizer, Equalizer und Audio-Konverter übergibst du deinen Schnitt direkt aus dem Editor.',
+    tools: [
+      [
+        'Audio-Normalizer',
+        'Gleiche die Lautstärke deiner geschnittenen Audiodateien nach LUFS an, bevor du sie veröffentlichst.',
+      ],
+      [
+        '19-Band Equalizer',
+        'Stimme Frequenzen und Dynamik deines Schnitts über 19 Bänder und einen Kompressor ab.',
+      ],
+      [
+        'Audio-Konverter',
+        'Wandle deinen Schnitt in ein anderes Audioformat um, zum Beispiel in MP3, WAV, FLAC, OGG, AAC, M4A oder OPUS.',
+      ],
+      [
+        'Wiedergabelisten-Konverter',
+        'Füge mehrere geschnittene Einzeltracks zu einer einzigen durchgehenden Audiodatei zusammen.',
+      ],
+    ],
+    toolOpen: 'Tool öffnen',
     finalTitle: 'Bereit für den ersten Schnitt?',
-    finalText: 'Öffnen Sie den Editor und wählen Sie eine Audiodatei aus.',
+    finalText:
+      'Öffne den Audio-Schneider und bearbeite deine Audiodatei direkt im Browser, kostenlos und ohne Anmeldung.',
   },
   sections: {
     file: 'Datei',

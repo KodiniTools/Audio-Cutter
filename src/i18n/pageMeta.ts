@@ -25,10 +25,10 @@ export const PAGE_META = {
 } as const satisfies Record<Locale, LocaleMeta>
 
 /**
- * Sichtbare H1 der Startseite (`app.title` der Locales); steht schon im statischen
+ * Sichtbare H1 der Startseite (`app.title` – `landing.titleSub` der Locales); steht schon im statischen
  * HTML (index.html, bzw. index.en.html per Build), Vue ersetzt sie beim Start.
  */
 export const PAGE_H1: Record<Locale, string> = {
-  de: 'Audio-Schneider',
-  en: 'Audio Cutter',
+  de: 'Audio-Schneider – Audiodateien millisekundengenau im Browser schneiden',
+  en: 'Audio Cutter – Cut audio files in your browser with millisecond precision',
 }

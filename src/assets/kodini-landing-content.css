@@ -1,0 +1,138 @@
+/* Landingpage: Untertitel der H1, Fakten im Hero, Schritte, FAQ und verwandte
+   Tools (Inhalte 2026-12-16). Farben und Maße nur über die --ds-*-Tokens;
+   Karten nutzen .cutter-landing__card aus kodini-stage1.css. */
+.cutter-landing h1 .cutter-landing__title-sub {
+  display: block;
+  margin-top: var(--ds-space-3);
+  font-size: var(--ds-text-xl);
+  line-height: var(--ds-leading-tight);
+  letter-spacing: var(--ds-tracking-tight);
+  color: var(--ds-text);
+}
+
+.cutter-landing__facts {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-5) 0 0;
+  font-size: var(--ds-text-sm);
+}
+
+.cutter-landing__facts > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--ds-space-3);
+}
+
+.cutter-landing__facts dt {
+  color: var(--cutter-heading-accent);
+}
+
+.cutter-landing__facts dd {
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+.cutter-landing__steps,
+.cutter-landing__faq,
+.cutter-landing__tools {
+  padding-block: clamp(var(--ds-space-8), 5vw, var(--ds-space-16));
+}
+
+.cutter-landing__faq {
+  border-top: var(--ds-border-width) solid var(--ds-border);
+  border-bottom: var(--ds-border-width) solid var(--ds-border);
+  background: var(--ds-surface-1);
+}
+
+.cutter-landing__step-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--ds-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cutter-landing__step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-control-lg);
+  height: var(--ds-control-lg);
+  margin-bottom: var(--ds-space-3);
+  border: var(--ds-border-width) solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface-2);
+  font-size: var(--ds-text-lg);
+  color: var(--cutter-heading-accent);
+}
+
+.cutter-landing__faq-list {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.cutter-landing__faq-item {
+  padding-block: var(--ds-space-5);
+  border-top: var(--ds-border-width) solid var(--ds-border);
+}
+
+.cutter-landing__faq-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.cutter-landing__faq-item:last-child {
+  padding-bottom: 0;
+}
+
+.cutter-landing__faq-item h3 {
+  margin: 0 0 var(--ds-space-2);
+  font-size: var(--ds-text-lg);
+  line-height: var(--ds-leading-tight);
+  color: var(--ds-text);
+}
+
+.cutter-landing__faq-item p {
+  margin: 0;
+  font-size: var(--ds-text-md);
+  color: var(--ds-text-2);
+}
+
+.cutter-landing__tools .cutter-landing__card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cutter-landing__tools .cutter-landing__card p {
+  flex: 1;
+  margin-bottom: var(--ds-space-4);
+}
+
+.cutter-landing__tool-link {
+  align-self: flex-start;
+  color: var(--ds-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cutter-landing__tool-link:hover {
+  color: var(--ds-text);
+}
+
+.cutter-landing__tool-link:focus-visible {
+  outline: 2px solid var(--cutter-button-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .cutter-landing__facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* Vier Tools: auf dem Desktop in einer Reihe, darunter 2 × 2 bzw. einspaltig */
+.cutter-landing__tools .cutter-landing__cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
