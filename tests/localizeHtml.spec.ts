@@ -120,8 +120,8 @@ describe('H1 im Roh-HTML', () => {
   it('index.html: genau eine H1 im App-Container, gleich dem deutschen app.title', () => {
     expect(h1s(indexHtml)).toEqual([PAGE_H1.de])
     expect(parse(indexHtml).querySelector('#app > h1')).not.toBeNull()
-    expect(PAGE_H1.de).toBe(deMessages.app.title)
-    expect(PAGE_H1.en).toBe(enMessages.app.title)
+    expect(PAGE_H1.de).toBe(`${deMessages.app.title} – ${deMessages.landing.titleSub}`)
+    expect(PAGE_H1.en).toBe(`${enMessages.app.title} – ${enMessages.landing.titleSub}`)
   })
 
   it('englische Fassung trägt die englische H1', () => {
