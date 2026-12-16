@@ -75,4 +75,10 @@ describe('Landingpage-Texte', () => {
     expect(page.match(/<h1\b/g)).toHaveLength(1)
     expect(PAGE_H1.de).toBe(`${de.app.title} – ${de.landing.titleSub}`)
   })
+
+  it('zeigt keine Symbole und packt die FAQ in aufklappbare <details>', () => {
+    expect(page).not.toMatch(/<svg\b|cutter-landing__icon/)
+    expect(page).toMatch(/<details v-for="index in faq"/)
+    expect(page).toMatch(/<summary>\s*<h3>/)
+  })
 })

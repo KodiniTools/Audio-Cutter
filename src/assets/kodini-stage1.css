@@ -152,23 +152,6 @@
   box-shadow: var(--ds-focus-ring);
 }
 
-.cutter-landing__trust {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-2) var(--ds-space-4);
-  margin: var(--ds-space-4) 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--ds-text-sm);
-  color: var(--ds-text-2);
-}
-
-.cutter-landing__trust li::before {
-  content: '✓';
-  margin-inline-end: var(--ds-space-2);
-  color: var(--cutter-heading-accent);
-}
-
 /* Hero-Bild: nie größer als 800 px, Platz über width/height reserviert. */
 .cutter-landing__media {
   max-width: 800px;
@@ -241,23 +224,6 @@
 
 .cutter-landing__card:hover {
   border-color: var(--ds-border-strong);
-}
-
-.cutter-landing__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ds-control-lg);
-  height: var(--ds-control-lg);
-  margin-bottom: var(--ds-space-3);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface-2);
-  color: var(--cutter-heading-accent);
-}
-
-.cutter-landing__icon svg {
-  width: var(--ds-icon-md);
-  height: var(--ds-icon-md);
 }
 
 .cutter-landing__card h3 {
