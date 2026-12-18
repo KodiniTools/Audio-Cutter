@@ -142,14 +142,14 @@
     <!-- Statischer Inhalt für Crawler/Nutzer ohne JavaScript (SEO-Fallback). -->
     <noscript>
       <main style="max-width: 42rem; margin: 0 auto; padding: 2rem; font-family: system-ui, sans-serif; line-height: 1.6;">
-        <p>
-          Schneiden Sie Audiodateien millisekundengenau – kostenlos und direkt im Browser (lokal
-          &amp; privat, ohne Upload). Unterstützte Export-Formate: WAV, MP3, OGG, AAC, WebM und
-          FLAC, inklusive Fade-In und Fade-Out. Nur für OGG (und für AAC/Opus, falls Ihr Browser
-          sie nicht erzeugen kann) wandelt optional unser Server den fertigen Ausschnitt um.
+        <p data-noscript="intro">
+          Schneide Audiodateien millisekundengenau – kostenlos und direkt im Browser (lokal &amp;
+          privat, ohne Upload). Unterstützte Export-Formate: WAV, MP3, OGG, AAC, WebM und FLAC,
+          inklusive Fade-In und Fade-Out. Nur für OGG (und für AAC/Opus, falls dein Browser sie
+          nicht erzeugen kann) wandelt optional unser Server den fertigen Ausschnitt um.
         </p>
-        <p><strong>Für diese Anwendung muss JavaScript aktiviert sein.</strong></p>
-        <p>Weitere Werkzeuge auf <a href="https://kodinitools.com/">KodiniTools</a>.</p>
+        <p data-noscript="needs-js"><strong>Für diese Anwendung muss JavaScript aktiviert sein.</strong></p>
+        <p data-noscript="more">Weitere Werkzeuge auf <a href="https://kodinitools.com/">KodiniTools</a>.</p>
       </main>
     </noscript>
     <script type="module" src="/src/main.ts"></script>

@@ -6,6 +6,13 @@
 
 import { localeUrls, ogLocales, type Locale, type LocaleMeta } from './localeSeo'
 
+/** Texte des <noscript>-Fallbacks (siehe i18n/pageMeta.ts). */
+export interface NoscriptCopy {
+  intro: string
+  needsJs: string
+  moreHtml: string
+}
+
 const ESCAPES: Record<string, string> = {
   '&': '&amp;',
   '"': '&quot;',
@@ -64,6 +71,7 @@ export function localizeHtml(
   meta: LocaleMeta,
   baseUrl: string,
   h1?: string,
+  noscript?: NoscriptCopy,
 ): string {
   const { canonical } = localeUrls(baseUrl, locale)
   const og = ogLocales(locale)
@@ -111,7 +119,7 @@ export function localizeHtml(
   for (const [key, name, value] of optional) {
     out = setTagAttr(out, metaTag(key, name), 'content', value, false, `meta ${name}`)
   }
-  return out + setAppH1(body, h1)
+  return out + setNoscript(setAppH1(body, h1), noscript)
 }
 
 const APP_H1 = /<div id="app"><h1>[^<]*<\/h1><\/div>/g
@@ -123,4 +131,23 @@ function setAppH1(body: string, h1: string | undefined): string {
     throw new Error('localizeHtml: <div id="app"><h1> kommt nicht genau 1× vor')
   }
   return body.replace(APP_H1, () => `<div id="app"><h1>${escapeHtml(h1)}</h1></div>`)
+}
+
+/** Ersetzt die drei Absätze des <noscript>-Fallbacks; ohne `copy` bleibt der Body unverändert. */
+function setNoscript(body: string, copy: NoscriptCopy | undefined): string {
+  if (copy === undefined) return body
+  const replacements: Array<[string, string]> = [
+    ['intro', escapeHtml(copy.intro)],
+    ['needs-js', `<strong>${escapeHtml(copy.needsJs)}</strong>`],
+    ['more', copy.moreHtml],
+  ]
+  let out = body
+  for (const [key, inner] of replacements) {
+    const pattern = new RegExp(`(<p data-noscript="${key}">)[\\s\\S]*?(</p>)`, 'g')
+    if ((out.match(pattern) ?? []).length !== 1) {
+      throw new Error(`localizeHtml: <p data-noscript="${key}"> kommt nicht genau 1× vor`)
+    }
+    out = out.replace(pattern, (_m, open: string, close: string) => `${open}${inner}${close}`)
+  }
+  return out
 }
