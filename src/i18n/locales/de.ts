@@ -98,6 +98,10 @@ export default {
         'Funktioniert der Audio-Schneider auch auf dem Smartphone?',
         'Ja. Der Audio-Schneider läuft in aktuellen Browsern auf Smartphone, Tablet und Computer. Auf Touch-Geräten setzt du den Abspielpunkt per Tippen und zoomst mit zwei Fingern in die Wellenform.',
       ],
+      [
+        'Kann ich eine MP3-Datei kürzen, trimmen oder zuschneiden?',
+        'Ja. Ob du eine Audiodatei kürzen, trimmen, zuschneiden oder ausschneiden möchtest: Markiere den Bereich in der Wellenform und wähle „Auswahl behalten“, um nur diesen Ausschnitt zu behalten, oder „Auswahl entfernen“, um ihn herauszuschneiden. Das funktioniert für MP3, WAV, FLAC, OGG, AAC und M4A, und die Länge der fertigen Datei legst du auf die Millisekunde genau fest.',
+      ],
     ],
     toolsTitle: 'Passende KodiniTools für deinen Workflow',
     toolsLead:

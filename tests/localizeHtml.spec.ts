@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { escapeHtml, localizeHtml } from '../src/utils/localizeHtml'
-import { PAGE_H1, PAGE_META, SITE_URL } from '../src/i18n/pageMeta'
+import { PAGE_H1, PAGE_META, PAGE_NOSCRIPT, SITE_URL } from '../src/i18n/pageMeta'
 import deMessages from '../src/i18n/locales/de'
 import enMessages from '../src/i18n/locales/en'
 
@@ -139,5 +139,39 @@ describe('H1 im Roh-HTML', () => {
   it('fehlender H1-Container bricht ab', () => {
     const broken = indexHtml.replace('<div id="app"><h1>', '<div id="app"><h2>')
     expect(() => localizeHtml(broken, 'en', PAGE_META.en, SITE_URL, 'H')).toThrow(/h1/)
+  })
+})
+
+describe('<noscript>-Fallback', () => {
+  const text = (doc: Document, key: string) =>
+    doc.body
+      .querySelector(`noscript [data-noscript="${key}"]`)
+      ?.textContent?.replace(/\s+/g, ' ')
+      .trim()
+  // DOMParser führt keine Skripte aus, daher parst er <noscript> als normale Elemente.
+  const noscriptDoc = (html: string): Document => parse(html)
+
+  it('index.html enthält den deutschen Text aus PAGE_NOSCRIPT (Du-Form)', () => {
+    const doc = noscriptDoc(indexHtml)
+    expect(text(doc, 'intro')).toBe(PAGE_NOSCRIPT.de.intro)
+    expect(text(doc, 'needs-js')).toBe(PAGE_NOSCRIPT.de.needsJs)
+    expect(PAGE_NOSCRIPT.de.intro).not.toMatch(/\b(Sie|Ihr|Ihre|Ihren)\b/)
+  })
+
+  it('englische Fassung enthält im Fallback keinen deutschen Text mehr', () => {
+    const html = localizeHtml(indexHtml, 'en', PAGE_META.en, SITE_URL, PAGE_H1.en, PAGE_NOSCRIPT.en)
+    const doc = noscriptDoc(html)
+    expect(text(doc, 'intro')).toBe(PAGE_NOSCRIPT.en.intro)
+    expect(text(doc, 'needs-js')).toBe(PAGE_NOSCRIPT.en.needsJs)
+    expect(doc.body.querySelector('noscript')?.textContent).not.toMatch(
+      /Schneid|Audiodateien|JavaScript aktiviert/,
+    )
+  })
+
+  it('fehlender Marker bricht ab', () => {
+    const broken = indexHtml.replace('data-noscript="intro"', 'data-x="intro"')
+    expect(() =>
+      localizeHtml(broken, 'en', PAGE_META.en, SITE_URL, PAGE_H1.en, PAGE_NOSCRIPT.en),
+    ).toThrow(/noscript/)
   })
 })

@@ -12,7 +12,7 @@ const editorLink = computed(() => ({ name: 'cutter', query: { lang: locale.value
 const facts = [0, 1, 2] as const
 const features = [0, 1, 2, 3, 4, 5] as const
 const steps = [0, 1, 2] as const
-const faq = [0, 1, 2, 3, 4, 5] as const
+const faq = [0, 1, 2, 3, 4, 5, 6] as const
 
 // Verwandte Tools (Reihenfolge wie landing.tools in den Locales). Gleiche Origin,
 // Englisch per ?lang=en wie in der globalen Navigation.

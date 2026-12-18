@@ -98,6 +98,10 @@ const en: MessageSchema = {
         'Does the Audio Cutter work on a smartphone?',
         'Yes. The Audio Cutter runs in current browsers on phones, tablets and computers. On touch devices, you tap to set the play position and zoom into the waveform with two fingers.',
       ],
+      [
+        'Can I trim, crop or shorten an MP3 file?',
+        'Yes. Whether you call it trimming, cropping, shortening, clipping or cutting: select the region in the waveform and choose “Keep selection” to keep only that part, or “Remove selection” to cut it out. This works for MP3, WAV, FLAC, OGG, AAC and M4A files, and you set the length of the finished file to the millisecond.',
+      ],
     ],
     toolsTitle: 'Matching KodiniTools for your workflow',
     toolsLead:
