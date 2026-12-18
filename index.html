@@ -129,6 +129,20 @@
         document.documentElement.setAttribute('data-theme', 'light');
       }
     </script>
+
+    <!-- Die Landingpage steht beim Build als statisches HTML in #app (SEO ohne JavaScript).
+         /app liefert dieselbe Datei; dort die Landingpage bis zum App-Start ausblenden,
+         damit sie nicht kurz vor dem Editor aufblitzt. -->
+    <script>
+      if (/\/app\/?$/.test(location.pathname)) {
+        document.documentElement.classList.add('is-editor-route');
+      }
+    </script>
+    <style>
+      html.is-editor-route #app > .cutter-landing {
+        display: none;
+      }
+    </style>
   </head>
   <body>
     <!-- Globale KodiniTools-Navigation per SSI (wie in den anderen Tools; bei ?lang=en
