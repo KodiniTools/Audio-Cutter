@@ -2,12 +2,18 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAudioCutterStore } from '../stores/audioCutter'
 import { useAudioEngine, type RegionPlayer } from '../composables/useAudioEngine'
 import { detectWebCodecsFormats } from '../composables/useWebCodecsEncoder'
 import { cutOnServer, SERVER_MAX_UPLOAD_MB, wavUploadBytes } from '../services/api'
-import { shareFiles, shareTargetUrl, type ShareTarget } from '../services/sharedFiles'
+import {
+  HOME_SOURCE,
+  shareFiles,
+  shareTargetUrl,
+  takeHomeFile,
+  type ShareTarget,
+} from '../services/sharedFiles'
 import { formatMs } from '../utils/audioMath'
 import { keyBelongsToTarget } from '../utils/shortcutTarget'
 import { FORMAT_META } from '../utils/formats'
@@ -209,6 +215,26 @@ async function onFile(file: File): Promise<void> {
     store.setDecoded(m, d, file)
   } catch (e) {
     store.setError(toMessage(e, 'errors.loadUnknown'))
+  }
+}
+
+const route = useRoute()
+const router = useRouter()
+
+/** Datei aus der Dropzone der Startseite laden (?source=startseite). */
+async function loadHomeFile(): Promise<void> {
+  if (route.query.source !== HOME_SOURCE) return
+  // Parameter sofort entfernen, damit ein Neuladen nichts erneut übernimmt.
+  const query = { ...route.query }
+  delete query.source
+  void router.replace({ query, hash: route.hash })
+  try {
+    const file = await takeHomeFile()
+    if (!file) throw new Error('handoffFailed')
+    await onFile(file)
+  } catch (e) {
+    console.warn('Übernahme von der Startseite fehlgeschlagen:', e)
+    store.setError(t('errors.handoffFailed'))
   }
 }
 
@@ -682,6 +708,7 @@ onMounted(() => {
   document.addEventListener('change', onSelectChange)
   // Einmalig prüfen, welche Formate (AAC/Opus) der Browser selbst kodieren kann.
   void detectWebCodecsFormats().then((formats) => store.setWebCodecsFormats(formats))
+  void loadHomeFile()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)

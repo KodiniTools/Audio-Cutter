@@ -291,6 +291,8 @@ const en: MessageSchema = {
     processFailed: 'Processing failed.',
     popupBlocked: 'The new tab was blocked – please allow pop-ups for this site.',
     shareFailed: 'Handing over to the tool failed.',
+    handoffFailed:
+      'The file from the homepage could not be taken over. Please select it here again.',
     networkError: 'Network error while uploading. Please check your connection and try again.',
     uploadTimeout:
       'Timed out: uploading and converting took too long. Shorten the clip or export in browser mode.',

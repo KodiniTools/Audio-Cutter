@@ -295,6 +295,8 @@ export default {
     processFailed: 'Verarbeitung fehlgeschlagen.',
     popupBlocked: 'Neuer Tab wurde blockiert – bitte Pop-ups für diese Seite erlauben.',
     shareFailed: 'Übergabe an das Tool fehlgeschlagen.',
+    handoffFailed:
+      'Die Datei von der Startseite konnte nicht übernommen werden. Bitte wählen Sie sie hier erneut aus.',
     networkError:
       'Netzwerkfehler beim Hochladen. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
     uploadTimeout:
