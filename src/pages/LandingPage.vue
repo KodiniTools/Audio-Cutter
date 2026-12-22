@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import heroImage from '../assets/audio-schneider-hero.webp'
+import videoPoster from '../assets/audio-schneider-video.webp'
 
 // Aufbau und Maße wie die Landingpage des Playlist Generators
 // (Hero zweispaltig, Funktionen als Panel-Band, zentrierte Sektionstitel).
@@ -25,6 +26,14 @@ const toolPaths = [
 const toolLinks = computed(() =>
   toolPaths.map((path) => (locale.value === 'en' ? `${path}?lang=en` : path)),
 )
+
+// Video-Anleitung: erst nach Klick wird der Player von youtube-nocookie.com
+// geladen (CSP frame-src erlaubt nur diese Domain, img-src keine YouTube-Bilder,
+// daher liegt das Vorschaubild lokal). Ohne JS führt der Link zu YouTube.
+const VIDEO_ID = '0kchQFbm6WY'
+const videoWatchUrl = `https://www.youtube.com/watch?v=${VIDEO_ID}`
+const videoEmbedUrl = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&rel=0`
+const videoActive = ref(false)
 
 // Titel zweifarbig: erstes Wort inkl. Trennzeichen gold, Rest blau
 // ("Audio-" + "Schneider", "Audio " + "Cutter").
@@ -95,6 +104,53 @@ const titleParts = computed(() => {
             <p>{{ t(`landing.features.${index}.1`) }}</p>
           </article>
         </div>
+        <figure class="cutter-landing__video" aria-labelledby="cutter-video">
+          <h3 id="cutter-video" class="cutter-landing__video-title">
+            {{ t('landing.videoTitle') }}
+          </h3>
+          <div class="cutter-landing__video-frame">
+            <iframe
+              v-if="videoActive"
+              :src="videoEmbedUrl"
+              :title="t('landing.videoTitle')"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+                web-share;
+              "
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+            <a
+              v-else
+              class="cutter-landing__video-start"
+              :href="videoWatchUrl"
+              @click.prevent="videoActive = true"
+            >
+              <img
+                :src="videoPoster"
+                :alt="t('landing.videoPosterAlt')"
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="cutter-landing__video-play">
+                <span aria-hidden="true">▶</span> {{ t('landing.videoPlay') }}
+              </span>
+            </a>
+          </div>
+          <figcaption class="cutter-landing__video-note">
+            {{ t('landing.videoNote') }}
+            <a :href="videoWatchUrl" target="_blank" rel="noopener">{{
+              t('landing.videoYoutube')
+            }}</a>
+          </figcaption>
+        </figure>
       </div>
     </section>
 

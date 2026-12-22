@@ -82,3 +82,18 @@ describe('Landingpage-Texte', () => {
     expect(page).toMatch(/<summary>\s*<h3>/)
   })
 })
+
+describe('Video-Anleitung auf der Landingpage', () => {
+  it('lädt den Player erst nach Klick und nur von youtube-nocookie.com', () => {
+    expect(page).toMatch(/<iframe\s+v-if="videoActive"/)
+    expect(page).toContain('https://www.youtube-nocookie.com/embed/')
+    expect(page).not.toMatch(/https:\/\/www\.youtube\.com\/embed\//)
+    // Vorschaubild lokal: die CSP (img-src) erlaubt kein i.ytimg.com
+    expect(page).not.toContain('ytimg.com')
+    expect(page).toMatch(/import videoPoster from '\.\.\/assets\/audio-schneider-video\.webp'/)
+  })
+
+  it('führt ohne JavaScript per Link zu YouTube', () => {
+    expect(page).toMatch(/:href="videoWatchUrl"\s+@click\.prevent="videoActive = true"/)
+  })
+})

@@ -57,6 +57,12 @@ const en: MessageSchema = {
         'Loading, cutting, previewing and exporting in browser mode run entirely on your device. Only if you switch processing to “Server” is the selection sent over encrypted HTTPS to our server in Germany and deleted automatically after conversion.',
       ],
     ],
+    videoTitle: 'Video tutorial: cutting audio in the browser',
+    videoPosterAlt: 'Video tutorial thumbnail: cut audio for free, no sign-up',
+    videoPlay: 'Play video',
+    videoNote:
+      'The video is in German. The YouTube player (youtube-nocookie.com) only loads when you click “Play video”, which transfers data to YouTube.',
+    videoYoutube: 'Watch on YouTube',
     stepsTitle: 'Your finished cut in three steps',
     steps: [
       [

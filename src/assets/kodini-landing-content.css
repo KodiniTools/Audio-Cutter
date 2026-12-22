@@ -184,3 +184,99 @@
 .cutter-landing__tools .cutter-landing__cards {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 }
+
+/* Video-Anleitung unter den Funktionskarten (Klick lädt youtube-nocookie) */
+.cutter-landing__video {
+  max-width: 56rem;
+  margin: var(--ds-space-10) auto 0;
+}
+
+.cutter-landing__video-title {
+  margin: 0 0 var(--ds-space-4);
+  text-align: center;
+  font-size: var(--ds-text-xl);
+  font-weight: 400;
+  color: var(--ds-text);
+}
+
+.cutter-landing__video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: var(--ds-border-width) solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: #000;
+}
+
+.cutter-landing__video-frame iframe,
+.cutter-landing__video-start,
+.cutter-landing__video-start img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.cutter-landing__video-start img {
+  object-fit: cover;
+}
+
+.cutter-landing__video-play {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ds-space-5);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: var(--ds-control-lg);
+  padding: 0 var(--ds-space-5);
+  border-radius: var(--ds-radius-full);
+  background: #8f6320;
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  transition: background-color var(--ds-duration) var(--ds-ease);
+}
+
+.cutter-landing__video-start:hover .cutter-landing__video-play,
+.cutter-landing__video-start:focus-visible .cutter-landing__video-play {
+  background: #7d561c;
+}
+
+.cutter-landing__video-start:focus-visible {
+  outline: 3px solid #e6bc76;
+  outline-offset: -3px;
+}
+
+.cutter-landing__video-note {
+  margin-top: var(--ds-space-3);
+  font-size: var(--ds-text-sm);
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
+.cutter-landing__video-note a {
+  display: inline-block;
+  margin-left: var(--ds-space-1);
+  color: var(--cutter-heading-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .cutter-landing__video-play {
+    bottom: var(--ds-space-3);
+    min-height: auto;
+    padding: var(--ds-space-2) var(--ds-space-4);
+    font-size: var(--ds-text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cutter-landing__video-play {
+    transition: none;
+  }
+}
