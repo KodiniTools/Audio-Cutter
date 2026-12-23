@@ -61,7 +61,7 @@ const en: MessageSchema = {
     videoPosterAlt: 'Video tutorial thumbnail: cut audio for free, no sign-up',
     videoPlay: 'Play video',
     videoNote:
-      'The video is in German. The YouTube player (youtube-nocookie.com) only loads when you click “Play video”, which transfers data to YouTube.',
+      'The video is in German. The YouTube player (youtube-nocookie.com) only loads when you tap or click “Play video”, which transfers data to YouTube.',
     videoYoutube: 'Watch on YouTube',
     stepsTitle: 'Your finished cut in three steps',
     steps: [

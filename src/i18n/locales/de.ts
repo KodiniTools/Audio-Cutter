@@ -62,7 +62,7 @@ export default {
       'Vorschaubild der Video-Anleitung: Audio schneiden, kostenlos und ohne Anmeldung',
     videoPlay: 'Video abspielen',
     videoNote:
-      'Erst beim Klick auf „Video abspielen“ wird der Player von YouTube (youtube-nocookie.com) geladen und dabei Daten an YouTube übertragen.',
+      'Erst wenn du auf „Video abspielen“ tippst oder klickst, wird der Player von YouTube (youtube-nocookie.com) geladen und dabei Daten an YouTube übertragen.',
     videoYoutube: 'Auf YouTube ansehen',
     stepsTitle: 'In drei Schritten zum fertigen Schnitt',
     steps: [

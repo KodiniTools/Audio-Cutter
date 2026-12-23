@@ -241,7 +241,13 @@
   transition: background-color var(--ds-duration) var(--ds-ease);
 }
 
-.cutter-landing__video-start:hover .cutter-landing__video-play,
+/* Hover nur mit echtem Zeiger: auf Touch-Geräten bliebe er nach dem Tap hängen */
+@media (hover: hover) {
+  .cutter-landing__video-start:hover .cutter-landing__video-play {
+    background: #7d561c;
+  }
+}
+
 .cutter-landing__video-start:focus-visible .cutter-landing__video-play {
   background: #7d561c;
 }
@@ -264,6 +270,14 @@
   color: var(--cutter-heading-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
+  /* Touch-Ziel mind. 44 px hoch (WCAG 2.5.8 / Apple HIG), ohne den Text zu verschieben */
+  padding-block: 12px;
+  margin-block: -12px;
+}
+
+.cutter-landing__video-start {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 @media (max-width: 640px) {
