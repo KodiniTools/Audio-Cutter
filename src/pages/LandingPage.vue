@@ -30,9 +30,10 @@ const toolLinks = computed(() =>
 // Video-Anleitung: erst nach Klick wird der Player von youtube-nocookie.com
 // geladen (CSP frame-src erlaubt nur diese Domain, img-src keine YouTube-Bilder,
 // daher liegt das Vorschaubild lokal). Ohne JS führt der Link zu YouTube.
+// playsinline: iOS spielt im Seitenlayout statt erzwungenem Vollbild.
 const VIDEO_ID = '0kchQFbm6WY'
 const videoWatchUrl = `https://www.youtube.com/watch?v=${VIDEO_ID}`
-const videoEmbedUrl = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&rel=0`
+const videoEmbedUrl = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&rel=0&playsinline=1`
 const videoActive = ref(false)
 
 // Titel zweifarbig: erstes Wort inkl. Trennzeichen gold, Rest blau

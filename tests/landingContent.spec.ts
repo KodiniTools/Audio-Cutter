@@ -93,6 +93,17 @@ describe('Video-Anleitung auf der Landingpage', () => {
     expect(page).toMatch(/import videoPoster from '\.\.\/assets\/audio-schneider-video\.webp'/)
   })
 
+  it('spielt auf iOS inline und lässt Hover auf Touch-Geräten nicht hängen', () => {
+    expect(page).toContain('playsinline=1')
+    const css = readFileSync(
+      join(__dirname, '..', 'src', 'assets', 'kodini-landing-content.css'),
+      'utf8',
+    )
+    expect(css).toMatch(
+      /@media \(hover: hover\) \{\s*\.cutter-landing__video-start:hover \.cutter-landing__video-play/,
+    )
+  })
+
   it('führt ohne JavaScript per Link zu YouTube', () => {
     expect(page).toMatch(/:href="videoWatchUrl"\s+@click\.prevent="videoActive = true"/)
   })
